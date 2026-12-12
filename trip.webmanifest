@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "SHIKOKU ROAD TRIP 2027｜四國自駕之旅",
+  "short_name": "四國自駕之旅",
+  "description": "七日四國自駕行程、地圖及旅遊工具。",
+  "lang": "zh-HK",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4eb",
+  "theme_color": "#244334",
+  "icons": [
+    { "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

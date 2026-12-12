@@ -1,0 +1,162 @@
+{
+  "hero": {
+    "file": "assets/hero.webp",
+    "title": "Oboke and Yoshino-gawa river (6453466931).jpg",
+    "credit": "Maarten Heerlien from Voorschoten, The Netherlands",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Oboke_and_Yoshino-gawa_river_(6453466931).jpg"
+  },
+  "oboke": {
+    "file": "assets/oboke.webp",
+    "title": "Ōboke Valleys 001.jpg",
+    "credit": "Naokijp",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:%C5%8Cboke_Valleys_001.jpg"
+  },
+  "dogo": {
+    "file": "assets/dogo.webp",
+    "title": "Dogo onsen honkan long exposure.jpg",
+    "credit": "Japanexperterna.se",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dogo_onsen_honkan_long_exposure.jpg"
+  },
+  "angel": {
+    "file": "assets/angel.webp",
+    "title": "Angel Road Shodoshima Japan.jpg",
+    "credit": "eWikiLearner",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Angel_Road_Shodoshima_Japan.jpg"
+  },
+  "himeji": {
+    "file": "assets/himeji.webp",
+    "title": "Himeji castle (3811490178).jpg",
+    "credit": "Andrea Schaffer from Sydney, Australia",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Himeji_castle_(3811490178).jpg"
+  },
+  "naruto": {
+    "file": "assets/naruto.webp",
+    "title": "Whirling current -Naruto.jpg",
+    "credit": "tayorinai eye from tabata",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Whirling_current_-Naruto.jpg"
+  },
+  "awaji": {
+    "file": "assets/awaji.webp",
+    "title": "Akashi Kaikyo Bridge (Awaji side).jpg",
+    "credit": "Naomuziko",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Akashi_Kaikyo_Bridge_(Awaji_side).jpg"
+  },
+  "museum": {
+    "file": "assets/museum.webp",
+    "title": "The Otsuka Museum of Art20s3203-B-T.jpg",
+    "credit": "Original uploader was EMS-62 (Edited by 663h)",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Otsuka_Museum_of_Art20s3203-B-T.jpg"
+  },
+  "niyodo": {
+    "file": "assets/niyodo.webp",
+    "title": "Nakatsukeikoku.jpg",
+    "credit": "ゆりのき橋",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Nakatsukeikoku.jpg"
+  },
+  "iya": {
+    "file": "assets/iya.webp",
+    "title": "Tokushima Miyoshi Iyanokazurabashi 1.jpg",
+    "credit": "京浜にけ at Japanese Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tokushima_Miyoshi_Iyanokazurabashi_1.jpg"
+  },
+  "aquarium": {
+    "file": "assets/aquarium.webp",
+    "title": "Shikoku Aquarium2.jpg",
+    "credit": "Totti",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Shikoku_Aquarium2.jpg"
+  },
+  "olive": {
+    "file": "assets/olive.webp",
+    "title": "Shodoshima Olive Park Shodo Island Japan21bs3.jpg",
+    "credit": "663highland",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+    "source": "https://commons.wikimedia.org/wiki/File:Shodoshima_Olive_Park_Shodo_Island_Japan21bs3.jpg"
+  },
+  "kanka": {
+    "file": "assets/kanka.webp",
+    "title": "Kankakei Ropeway.jpg",
+    "credit": "藤谷良秀",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kankakei_Ropeway.jpg"
+  },
+  "ramen": {
+    "file": "assets/ramen.webp",
+    "title": "Tokushima Ramen Men-Oh ac.jpg",
+    "credit": "Asturio Cantabrio",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tokushima_Ramen_Men-Oh_ac.jpg"
+  },
+  "soba": {
+    "file": "assets/soba.webp",
+    "title": "Iya Soba.jpg",
+    "credit": "Totti",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Iya_Soba.jpg"
+  },
+  "takamatsu": {
+    "file": "assets/takamatsu.webp",
+    "title": "JR-Hotel Clement-Takamatsu.jpg",
+    "credit": "MaedaAkihiko",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:JR-Hotel_Clement-Takamatsu.jpg"
+  },
+  "himehotel": {
+    "file": "assets/himehotel.webp",
+    "title": "Hotel Monterey Himeji.jpg",
+    "credit": "Drivephotographer",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Hotel_Monterey_Himeji.jpg"
+  },
+  "wagyu": {
+    "file": "assets/wagyu.webp",
+    "title": "Yakiniku grill.jpg",
+    "credit": "Matt Biddulph",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Yakiniku_grill.jpg"
+  },
+  "tokushima": {
+    "file": "assets/tokushima.webp",
+    "title": "Tokushima sta01s3872 cropped.jpg",
+    "credit": "Tokushima_sta01s3872.jpg: 663highland\nderivative work: 0607crp (talk)",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+    "source": "https://commons.wikimedia.org/wiki/File:Tokushima_sta01s3872_cropped.jpg"
+  },
+  "oden": {
+    "file": "assets/oden.webp",
+    "title": "Himeji Oden.jpg",
+    "credit": "漱石の猫",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Himeji_Oden.jpg"
+  }
+}
