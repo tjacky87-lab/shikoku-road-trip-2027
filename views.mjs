@@ -1,3 +1,4 @@
+import { overnight, dayPanel, directoryPanel } from './planner.mjs';
 import { trip, days, statuses, checklist, packing, phrases, expenses } from './data/trip.mjs';
 import { categories, places } from './data/places.mjs';
 import { flights, transport, emergency, keySources } from './data/reference.mjs';
@@ -11,8 +12,8 @@ const sectionTitle = (eyebrow, title, control = '') => '<div class="section-titl
 
 export function home(photos, current) {
   const highlights = [
-    { day: 3, image: 'iya', title: '祖谷秘境', tag: '德島・祖谷', text: '沿山路入溪谷，探訪傳統蔓橋。' },
-    { day: 4, image: 'niyodo', title: '仁淀藍與道後私湯', tag: '高知・愛媛', text: '透明獨木舟遇上房內露天風呂。' },
+    { day: 3, image: 'naruto', title: '鳴門漩渦', tag: '德島・鳴門', text: '趁大潮出海，睇兩股海流喺橋下相遇。' },
+    { day: 4, image: 'niyodo', title: '仁淀藍與私人溫泉', tag: '高知・愛媛', text: '朝早划透明獨木舟，夜晚享受一泊兩食。' },
     { day: 6, image: 'angel', title: '小豆島天使之路', tag: '香川・瀨戶內', text: '趁退潮行沙洲，再坐船去姬路。' },
   ];
   return `
@@ -22,16 +23,16 @@ export function home(photos, current) {
           <div class="eyebrow">${tick} 日本・四國 &nbsp; / &nbsp; JANUARY 2027</div>
           <h1 id="home-title"><span>Shikoku</span><span class="hero-line">Road Trip</span></h1>
           <p class="hero-zh">四國自駕之旅</p>
-          <p class="hero-desc">由大阪出發，穿過鳴門海峽、祖谷山谷同仁淀川，浸一晚道後私湯，再經小豆島同姬路返關西機場。</p>
+          <p class="hero-desc">喺大阪食過晚飯，去淡路島嘅私人別墅過第一晚。再去鳴門睇漩渦、仁淀川划艇，經小豆島同姬路返香港。</p>
           <div class="hero-actions">
             <a class="button" href="#day${current ? '/' + current : ''}">${icon('calendar')} ${current ? '查看今日行程' : '探索每日行程'}</a>
-            <a class="button ghost" href="#map">${icon('map')} 路線地圖</a>
+            <a class="button ghost" href="#plan">${icon('people')} 一齊計劃</a>
           </div>
         </div>
         <figure class="hero-photo">
-          ${photo(photos, 'oboke', '四國德島大步危峽，吉野川穿過山谷', { eager: true })}
-          <span class="hero-kanji" lang="ja">大歩危峡</span>
-          <figcaption><div><small>TOKUSHIMA, SHIKOKU</small><strong>大步危峽・吉野川</strong></div><a href="#credits">圖片來源</a></figcaption>
+          ${photo(photos, 'niyodo', '高知仁淀川流域中津溪谷風景', { eager: true })}
+          <span class="hero-kanji" lang="ja">中津渓谷</span>
+          <figcaption><div><small>KŌCHI, SHIKOKU</small><strong>仁淀川流域・中津溪谷</strong></div><a href="#credits">圖片來源</a></figcaption>
         </figure>
       </section>
       <section class="tripbar" aria-label="旅程資料">
@@ -54,7 +55,7 @@ export function home(photos, current) {
       <div class="overview-grid">
         <div class="day-index">${days.map((day, i) => `<a class="day-link" href="#day/${i + 1}">
           <time datetime="${day.date}">${dateShort(day.date)}（${day.weekday}）</time>
-          <span><strong>${day.title}${current === i + 1 ? ' · 今日' : ''}</strong><small>${day.overnight}</small></span><span class="dot" style="--c:${day.color}"></span>
+          <span><strong>${day.title}${current === i + 1 ? ' · 今日' : ''}</strong><small data-overnight="${i+1}">${escape(overnight(i+1))}</small></span><span class="dot" style="--c:${day.color}"></span>
         </a>`).join('')}</div>
         <div><div class="map-frame compact-map" id="trip-map" aria-label="四國自駕路線總覽"></div>
         <p class="map-key"><span class="dash"></span> 汽車渡輪 · 參考路線</p></div>
@@ -70,7 +71,7 @@ export function itinerary(dayNumber, current, photos, routes) {
     return `<li>${escape(places[first].name)} → ${escape(places[next].name)}<br><strong>${leg.km} km・約 ${leg.minute} 分鐘</strong></li>`;
   })).join('');
   return `<div class="wrap page-body">
-    ${heading('DAILY ITINERARY', '每日行程', '行程時間用日本時間，香港起飛及抵港以香港時間表示。')}
+    ${heading('DAILY ITINERARY', '每日行程', '日本行程用當地時間，香港起飛及抵港用香港時間。用「一齊計劃」分享住宿同餐廳。')}
     <nav class="daily-tabs" aria-label="按日期切換">${days.map((item, i) => `
       <a href="#day/${i + 1}" ${i + 1 === dayNumber ? 'aria-current="true"' : ''} data-today="${i + 1 === current}">
         <strong>Day ${i + 1}</strong><small>${dateShort(item.date)}（${item.weekday}）</small>
@@ -80,6 +81,7 @@ export function itinerary(dayNumber, current, photos, routes) {
       <h2>${day.title}</h2><p>${day.intro}</p></div>
       ${photo(photos, day.photo, day.title, { eager: true })}
     </section>
+    ${dayPanel(dayNumber)}
     <div class="itinerary-grid">
       <ol class="timeline" aria-label="行程時間軸">${day.stops.map(([time, title, id, status, priority]) => `
         <li class="stop">
@@ -91,9 +93,9 @@ export function itinerary(dayNumber, current, photos, routes) {
           </div>
         </li>`).join('')}</ol>
       <aside class="aside">
-        <div><h3>${icon('car')} 自駕約 ${day.km} km</h3><p>原行程純駕駛 ${day.drive}，未計休息及塞車。</p></div>
-        ${legList ? '<details><summary>分段行車估算</summary><ul class="source-list leg-list">' + legList + '</ul><p>OSRM／OpenStreetMap 12 月 12 日估算。不含實時交通、封路同泊車。與原行程總計的路線設定可能有差異。</p></details>' : ''}
-        <div><h3>${icon('bed')} ${day.overnight}</h3></div>
+        <div><h3>${icon('car')} ${routeSummary(routes,dayNumber)}</h3><p>只計下列已知路段，未包括待定餐廳、住宿同其他繞路。</p></div>
+        ${legList ? '<details><summary>分段行車估算</summary><ul class="source-list leg-list">' + legList + '</ul><p>OSRM／OpenStreetMap 12 月 12–13 日估算。不含實時交通、封路同泊車。</p></details>' : ''}
+        <div><h3>${icon('bed')} <span data-overnight="${dayNumber}">${escape(overnight(dayNumber))}</span></h3></div>
         <hr><div><h3>${icon('cloud')} 天氣後備</h3><p>${day.backup}</p></div>
         <a class="button ghost" href="#map/${dayNumber}">${icon('map')} 查看當日地圖</a>
       </aside>
@@ -103,8 +105,8 @@ export function itinerary(dayNumber, current, photos, routes) {
 export const directoryTabs = { food: '美食', stays: '酒店及溫泉', activities: '戶外活動' };
 const directoryTypes = { food: 'food', stays: 'stay', activities: 'activity' };
 const directoryIntro = {
-  food: '跟住路線食德島拉麵、祖谷蕎麥麵、土佐赤牛同小豆島鄉土料理。餐廳按當日供應及訂位再定。',
-  stays: '六晚住宿安排，中心一晚留俾道後御湯。房型及一泊兩食要按各自訂房記錄確認。',
+  food: '大阪晚餐、海膽火鍋、高知美食，大家可以逐日加心水餐廳。下方推薦只供參考。',
+  stays: '第一晚已確認 AMI awaji。其餘五晚等大家一齊揀，第四晚想要私人溫泉同一泊兩食。',
   activities: '出發前核對冬季營運、集合點及風浪。未取得可用名額的活動保留待確認標示。',
 };
 
@@ -117,7 +119,7 @@ export function placeCard(photos, id, saved) {
       <h3>${escape(p.name)}</h3>
       <p>${escape(p.description)}</p>
       ${p.price ? '<p>' + escape(p.price) + '</p>' : ''}
-      <div class="place-actions">${placeLink(id)} ${directionLink(id, '導航')}</div>
+      <div class="place-actions">${placeLink(id)} ${directionLink(id, '導航')} ${p.type==='food'?'<button class="text-button" data-seed="'+id+'">加入提議</button>':''}</div>
     </div>
   </article>`;
 }
@@ -131,7 +133,9 @@ export function directory(tab, photos, saved) {
   return `<div class="wrap page-body">
     ${heading('EXPLORE', directoryTabs[tab], directoryIntro[tab])}
     <nav class="chip-row" aria-label="旅遊主題">${Object.entries(directoryTabs).map(([key, name]) => `<a class="chip" href="#explore/${key}" ${tab === key ? 'aria-current="true"' : ''}>${name}</a>`).join('')}</nav>
-    <div class="directory">${Object.keys(places).filter(id => places[id].type === directoryTypes[tab]).map(id => placeCard(photos, id, saved)).join('')}</div>
+    ${tab==='activities'?'':directoryPanel(directoryTypes[tab])}
+    ${tab==='stays'?'':'<h2 class="suggest-title">'+(tab==='food'?'沿途餐廳參考':'戶外活動資料')+'</h2>'}
+    <div class="directory">${Object.keys(places).filter(id => tab!=='stays' && places[id].type === directoryTypes[tab]).map(id => placeCard(photos, id, saved)).join('')}</div>
   </div>`;
 }
 
@@ -147,11 +151,15 @@ export function placeDetails(id, photos, saved) {
       <p>${escape(p.description)}</p>
       <dl class="details">${Object.entries(details).filter(([key]) => p[key]).map(([key, label]) => '<div><dt>' + label + '</dt><dd>' + escape(p[key]) + '</dd></div>').join('')}</dl>
       <div class="place-actions">${directionLink(id)}${favoriteButton(id, saved)}</div>
-      ${p.official ? '<p class="subtext photo-credit">資料核對 ' + trip.checked + '</p><ul class="source-list">' + sourceLinks([['官方資料', p.official], ...(p.links ?? [])]) + '</ul>' : '<p class="subtext photo-credit">詳細資料待核對。</p>'}
+      ${p.official ? '<p class="subtext photo-credit">資料核對 ' + (p.checked || trip.checked) + '</p><ul class="source-list">' + sourceLinks([['官方資料', p.official], ...(p.links ?? [])]) + '</ul>' : '<p class="subtext photo-credit">詳細資料待核對。</p>'}
     </div>`;
 }
 
-export function transportView() {
+function routeSummary(routes,day) {
+  const legs=routes.filter(r=>r.day===day).flatMap(r=>r.legs);
+  return legs.length?'已知路段約 '+legs.reduce((n,x)=>n+x.km,0).toFixed(1)+' km':'車程待定';
+}
+export function transportView(routes) {
   const ferryCards = ['takaport', 'fukuda'].map(id => {
     const p = places[id];
     return `<section class="data-panel"><h2>${p.name}</h2><p>${p.description}</p><p>${p.reservation}</p>
@@ -168,10 +176,9 @@ export function transportView() {
     <div class="panels">${ferryCards}</div>
     <div class="panels">${transport.map(p => `<section class="data-panel"><h2>${p.title}</h2><p>${p.text}</p><ul class="source-list">${sourceLinks(p.links)}</ul></section>`).join('')}</div>
     <section class="data-panel">
-      <h2>每日駕駛距離</h2><div class="table-scroll"><table><thead><tr><th scope="col">日期</th><th scope="col">陸路距離</th><th scope="col">原行程車程</th></tr></thead>
-      <tbody>${days.map((d, i) => `<tr><th scope="row"><a href="#day/${i + 1}">Day ${i + 1} · ${dateShort(d.date)}</a></th><td>${d.km} km</td><td>${d.drive}</td></tr>`).join('')}</tbody>
-      <tfoot><tr><th scope="row">合計</th><td>約 933 km</td><td>約 16 小時</td></tr></tfoot></table></div>
-      <p class="subtext">來自原行程估算，未計塞車、休息、祖谷額外路段、冬季繞路及酒店附近交通。Day 7 姬路城至關西機場約 149 km、2 小時 21 分。</p>
+      <h2>每日駕駛距離</h2><div class="table-scroll"><table><thead><tr><th scope="col">日期</th><th scope="col">陸路參考</th></tr></thead>
+      <tbody>${days.map((d, i) => `<tr><th scope="row"><a href="#day/${i + 1}">Day ${i + 1} · ${dateShort(d.date)}</a></th><td>${routeSummary(routes,i+1)}</td></tr>`).join('')}</tbody></table></div>
+      <p class="subtext">只計已知路段。未包括待定住宿、餐廳、渡輪同臨時繞路。撳日期睇每段車程。第三日等滑翔傘集合地點確認再計。</p>
     </section>
   </div>`;
 }
@@ -232,16 +239,17 @@ export function toolsView(tab, state, photos) {
 }
 
 export function favoritesPanel(saved, photos) {
+  saved=saved.filter(id=>Object.hasOwn(places,id));
   return saved.length ? '<div class="directory">' + saved.map(id => placeCard(photos, id, saved)).join('') + '</div>'
     : '<section class="data-panel"><h2>暫時未有收藏</h2><p>打開地點詳情，撳心形掣收藏。</p><div class="place-actions"><a class="button ghost" href="#map">找地點</a></div></section>';
 }
 
 export function credits(photos) {
   return `<div class="wrap page-body">
-    ${heading('TRAVEL SOURCES', '資料及圖片來源', '原行程及最新官方查核日期 2026 年 12 月 12 日。官方公布的營業安排與個人預約分開記錄。')}
+    ${heading('TRAVEL SOURCES', '資料及圖片來源', '行程按 2026 年 12 月 13 日修訂。官方資料於 12 月 12 至 13 日分項查核，實際訂位請以私人紀錄為準。')}
     <div class="panels">
       <section class="data-panel"><h2>行程核實</h2>
-        <ul class="source-list">${sourceLinks([['共享行程｜四國＋大阪 7 日 6 夜', trip.source], ...keySources, ['道路分段估算｜FOSSGIS OSRM', 'https://routing.openstreetmap.de/'], ['OpenStreetMap 資料授權', 'https://www.openstreetmap.org/copyright']])}</ul>
+        <ul class="source-list">${sourceLinks([...keySources, ['道路分段估算｜FOSSGIS OSRM', 'https://routing.openstreetmap.de/'], ['OpenStreetMap 資料授權', 'https://www.openstreetmap.org/copyright']])}</ul>
       </section>
       <section class="data-panel"><h2>照片授權</h2>
         <ul class="source-list">${Object.values(photos).map(p => `<li class="photo-credit">${ext(p.title, p.source)}<small>${escape(p.credit)} · ${ext(p.license, p.licenseUrl)} · 轉為 WebP，介面按版面裁切顯示。</small></li>`).join('')}</ul>

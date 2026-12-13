@@ -209,3 +209,46 @@ dialog::backdrop{background:#0c1914a8;backdrop-filter:blur(4px)}
 @media(max-width:850px){.desktop-nav{display:none}.header-inner{min-height:62px}.wrap{width:calc(100% - 40px)}.mobile-nav{position:fixed;inset:auto 0 0;z-index:850;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:5px 5px max(5px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}.mobile-nav a{display:flex;min-height:49px;flex-direction:column;gap:3px;align-items:center;justify-content:center;text-decoration:none;font-size:.76rem;color:var(--sub);border-radius:6px}.mobile-nav a[aria-current=page]{color:var(--forest);background:var(--soft);font-weight:760}.footer{padding-bottom:67px}.toast{bottom:73px}.directory{grid-template-columns:repeat(2,minmax(0,1fr))}.hero h1{font-size:clamp(3.7rem,9vw,5.6rem)}}
 @media(max-width:640px){.wrap{width:calc(100% - 32px)}.hero{grid-template-columns:1fr;gap:0;padding-top:20px}.hero-copy{padding:.4rem 0 1.25rem}.hero h1{font-size:clamp(3.75rem,14.9vw,5.75rem);margin:.21em 0 .17em}.hero-desc{margin-top:.65rem}.hero-actions{margin-top:.95rem}.hero-photo{height:clamp(244px,69vw,390px)}.hero-photo figcaption{padding:32px 15px 12px}.hero-kanji{right:11px;top:12px}.tripbar{grid-template-columns:1fr 1fr;margin-top:20px}.metric{padding:11px 7px!important;gap:.45rem}.metric:nth-child(2){border-right:0}.metric:nth-child(-n+2){border-bottom:1px solid var(--line)}.section-title{align-items:start;flex-direction:column;gap:10px}.feature-grid{grid-template-columns:1fr 1fr;gap:10px}.feature{min-height:194px}.feature:first-child{grid-column:1/-1;min-height:240px}.feature-copy{padding:13px}.feature-copy p{font-size:.83rem}.overview-grid,.map-layout,.itinerary-grid,.panels,.tools-grid{grid-template-columns:1fr}.overview-grid{gap:21px}.map-frame,.map-frame.compact-map{height:350px}.map-list{max-height:325px}.page-head{padding:31px 0 21px}.daily-tabs a{padding:.55rem .05rem}.daily-tabs strong{font-size:.8rem}.daily-tabs small{font-size:.69rem}.day-banner{grid-template-columns:1fr}.day-banner img{height:190px;min-height:0}.stop{grid-template-columns:5.5rem minmax(0,1fr)}.stop-time{font-size:.81rem}.stop-card{padding-left:12px}.directory{grid-template-columns:1fr}.place-card img{height:220px}.budget-top,.budget-statuses{gap:7px}.budget-statuses .data-panel{padding:.6rem .45rem}.budget-statuses h3{font-size:.87rem}.budget-statuses .money{font-size:.93rem}.budget-row{grid-template-columns:1.04fr .85fr .73fr 1fr;gap:.29rem}.budget-row label{font-size:.82rem}.budget-row input,.budget-row select{font-size:.82rem;padding:.38rem .18rem}.footer-inner{align-items:start;flex-direction:column;gap:8px}.footer-inner div{text-align:left}.dialog-body{padding:17px}.details div{grid-template-columns:5rem minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Trip notebook */
+.plan-strip,.idea-heading,.idea-label,.idea-links,.idea-actions,.ami-row{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
+.idea-heading,.plan-strip{justify-content:space-between}
+.plan-strip,.share-panel,.day-ideas{background:var(--soft);border-radius:9px;margin-bottom:22px;padding:clamp(15px,2.4vw,27px)}
+.plan-strip{padding-block:12px;font-size:.91rem}
+.day-ideas{margin:20px 0}
+.day-ideas .idea-group{border:0;background:none;padding:0;margin-top:.55rem}
+.day-ideas .idea-actions,.share-panel .idea-actions{margin-top:.7rem}
+.day-ideas .button.ghost,.share-panel .button.ghost{background:var(--surface)}
+.share-panel p,.share-panel details,.idea-empty,.idea-item p,.editor small,[data-sync-state]{color:var(--sub)}
+.share-panel p{margin:.48rem 0}
+.share-panel details,.share-panel .privacy,.day-ideas small,.idea-label,.idea-links{font-size:.85rem}
+.share-panel details summary{cursor:pointer}
+.share-panel [data-sync-state],.idea-heading strong{font-size:1.07rem;color:var(--forest)}
+.ideas-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:16px;align-items:start}
+.idea-group{min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:clamp(14px,2vw,24px)}
+.idea-heading a,.plan-strip a,.idea-links a{font-weight:740;color:var(--forest);text-underline-offset:4px}
+.idea-heading span{font-size:.9rem;color:var(--sub)}
+.idea-empty,.ami-row{padding:.85rem 0;font-size:.94rem}
+.idea-item{padding:1rem 0;border-top:1px solid var(--line);margin-top:.6rem}
+.idea-label{color:var(--sub)}
+.idea-label .icon,.ami-row .icon{width:1.1rem;height:1.1rem}
+.badge.confirmed,.badge.booked{background:var(--forest);color:var(--white)}
+.idea-links{gap:1.05rem;margin-top:.62rem}
+.idea-links button,.idea-links a{min-height:34px;display:flex;align-items:center}
+.idea-links button:last-child{color:var(--accent)}
+.idea-item h3{margin:.36rem 0;font-size:1.25rem}
+.idea-item p,.idea-item h3,[data-overnight]{overflow-wrap:anywhere;white-space:pre-wrap}
+.idea-item p{font-size:.92rem}
+.idea-note{margin-top:.35rem}
+.suggest-title{margin:2.1rem 0 1.2rem}
+.editor .dialog-body,.editor label{display:grid;gap:.6rem}
+.editor h2{margin:0;font-size:1.65rem}
+.editor .field-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.editor label{min-width:0;gap:.18rem;font-size:.86rem;font-weight:650}
+.editor label input,.editor label select,.editor textarea{min-height:42px;width:100%;max-width:100%;min-width:0;border:1px solid var(--line);border-radius:5px;background:var(--paper);padding:.48rem;color:var(--ink);font:400 1rem var(--body)}
+.editor textarea{resize:vertical}
+.form-error{color:var(--accent)}
+.form-error:empty{display:none}
+@media(max-width:960px) and (min-width:851px){.desktop-nav{gap:9px}.wrap{width:calc(100% - 38px)}.desktop-nav a{font-size:.8rem}}
+@media(max-width:850px){.mobile-nav{grid-template-columns:repeat(6,minmax(0,1fr))}.mobile-nav a{padding:0;font-size:clamp(11px,3.1vw,13px)}}
+@media(max-width:460px){.idea-actions{gap:6px}.idea-actions .button{font-size:.84rem;padding:.48rem .62rem}.idea-heading{align-items:flex-start}.idea-heading span{width:100%}.editor .dialog-body{padding:14px}.editor .field-pair{gap:7px}}

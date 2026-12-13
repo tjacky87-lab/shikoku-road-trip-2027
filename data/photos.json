@@ -119,22 +119,6 @@
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Iya_Soba.jpg"
   },
-  "takamatsu": {
-    "file": "assets/takamatsu.webp",
-    "title": "JR-Hotel Clement-Takamatsu.jpg",
-    "credit": "MaedaAkihiko",
-    "license": "CC0",
-    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "source": "https://commons.wikimedia.org/wiki/File:JR-Hotel_Clement-Takamatsu.jpg"
-  },
-  "himehotel": {
-    "file": "assets/himehotel.webp",
-    "title": "Hotel Monterey Himeji.jpg",
-    "credit": "Drivephotographer",
-    "license": "CC0",
-    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "source": "https://commons.wikimedia.org/wiki/File:Hotel_Monterey_Himeji.jpg"
-  },
   "wagyu": {
     "file": "assets/wagyu.webp",
     "title": "Yakiniku grill.jpg",

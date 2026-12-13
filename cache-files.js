@@ -1,4 +1,4 @@
-self.TRIP_REVISION = "7953cdcb36580598";
+self.TRIP_REVISION = "76a9fb0a65da1000";
 self.TRIP_FILES = [
   "./app.mjs",
   "./assets/angel.webp",
@@ -8,7 +8,6 @@ self.TRIP_FILES = [
   "./assets/dm-sans-latin-wght-normal.woff2",
   "./assets/dogo.webp",
   "./assets/hero.webp",
-  "./assets/himehotel.webp",
   "./assets/himeji.webp",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
@@ -26,10 +25,12 @@ self.TRIP_FILES = [
   "./assets/playfair-display-LICENSE.txt",
   "./assets/playfair-display-latin-wght-normal.woff2",
   "./assets/ramen.webp",
+  "./assets/signing-LICENSE.txt",
+  "./assets/signing.mjs",
   "./assets/soba.webp",
-  "./assets/takamatsu.webp",
   "./assets/tokushima.webp",
   "./assets/wagyu.webp",
+  "./board-sync.mjs",
   "./data/japan.json",
   "./data/photos.json",
   "./data/places.mjs",
@@ -39,6 +40,7 @@ self.TRIP_FILES = [
   "./index.html",
   "./logic.mjs",
   "./map.mjs",
+  "./planner.mjs",
   "./style.css",
   "./trip.webmanifest",
   "./ui.mjs",

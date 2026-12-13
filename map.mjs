@@ -10,7 +10,7 @@ const labels = [
 
 export function mapView(selected) {
   return `<div class="wrap page-body">
-    ${heading('ROUTE MAP', '互動路線地圖', '揀日期或地點類別，再撳地圖標記或列表查看詳情。地圖提供離線路線參考。')}
+    ${heading('ROUTE MAP', '互動路線地圖', '揀日期或地點類別，再撳地圖標記或列表查看詳情。地圖提供離線路線參考。同行提議可喺「一齊計劃」用店名或地址導航。')}
     <nav class="chip-row" aria-label="地圖日期篩選">
       <a class="chip" href="#map" ${!selected ? 'aria-current="true"' : ''}>全部日期</a>
       ${days.map((day, i) => `<a class="chip" href="#map/${i + 1}" ${selected === i + 1 ? 'aria-current="true"' : ''}><span class="dot" style="--c:${day.color}"></span>Day ${i + 1}</a>`).join('')}
@@ -76,7 +76,7 @@ export function mountMap(element, selected, coastline, routes, compact = false) 
     markers.clearLayers();
     markerById.clear();
     const list = document.querySelector('#map-list');
-    const ids = compact ? ['kix', 'tokushima', 'naruto', 'ikeda', 'kochi', 'miyu', 'takamatsu', 'angel', 'himeji']
+    const ids = compact ? ['kix', 'ami', 'ninja', 'naruto', 'kochiCity', 'kayak', 'dogo', 'aquarium', 'angel', 'himeji']
       : [...pointDays.keys()].filter(id => category === 'all' || places[id].type === category);
     for (const id of ids) {
       const p = places[id];
@@ -100,7 +100,7 @@ export function mountMap(element, selected, coastline, routes, compact = false) 
   }
   filter('all');
   const coordinates = [...pointDays.keys()].map(id => places[id].coords).filter(Boolean);
-  if (selected && coordinates.length > 1) map.fitBounds(coordinates, { padding: [24, 20], maxZoom: 12 });
+  if (selected && coordinates.length > 0) map.fitBounds(coordinates, { padding: [24, 20], maxZoom: 12 });
   return {
     filter,
     locate(id) {

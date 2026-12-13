@@ -22,13 +22,15 @@ export const emergency = [
 ];
 
 export const keySources = [
+  ['AMI awaji｜淡路島觀光協會', 'https://www.awajishima-kanko.jp/manual/detail.html?bid=1117'],
+  ['二次元之森｜火影忍者忍里', 'https://nijigennomori.com/naruto_shinobizato/'],
   ['大塚國際美術館開館日曆', 'https://o-museum.or.jp/pages/30/'],
   ['鳴門市 2027 年 1 月潮汐', 'https://www.naruto-kankou.jp/uzu/?str_month=1&str_year=2027'],
-  ['Wonder Naruto 購票及檢查停航公告', 'https://www.uzusio.com/yoyaku/?targetDate=2027-01-11'],
+  ['Wonder Naruto 購票及檢查停航公告', 'https://www.uzusio.com/yoyaku/?targetDate=2027-01-12'],
   ['滑翔傘｜にし阿波觀光圈', 'https://nishi-awa.jp/reserve/4003/'],
-  ['祖谷滑索｜Forest Adventure', 'https://foret-aventure.jp/park/fa-iya/'],
+
   ['透明獨木舟｜官方預約', 'https://reserve.niyodo.jp/guest/activities/1'],
-  ['道後御湯房型', 'https://www.dogomiyu.jp/guestroom/'],
+
   ['四國水族館日曆', 'https://shikoku-aquarium.jp/schedule/'],
   ['高松至土庄汽車渡輪', 'https://www.shikokuferry.com/route2'],
   ['福田至姬路汽車渡輪', 'https://www.shikokuferry.com/route1'],

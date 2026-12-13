@@ -1,3 +1,4 @@
+import { planner, initPlanner } from './planner.mjs';
 import { trip, days, checklist, packing, expenses } from './data/trip.mjs';
 import { places } from './data/places.mjs';
 import { countdown, japanDay, budgetTotals } from './logic.mjs';
@@ -12,7 +13,7 @@ const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 const storageKey = 'shikoku-trip-2027.v1';
 const nav = [
   ['home', '首頁', 'home'], ['day', '每日行程', 'calendar'], ['map', '地圖', 'map'],
-  ['explore', '食・住・玩', 'food'], ['transport', '交通', 'car'], ['budget', '旅費', 'wallet'], ['tools', '工具', 'bag'],
+  ['plan', '一齊計劃', 'people'], ['explore', '食・住・玩', 'food'], ['transport', '交通', 'car'], ['budget', '旅費', 'wallet'], ['tools', '工具', 'bag'],
 ];
 const blanks = () => expenses.map(() => ({ amount: '', currency: 'JPY', status: 'estimate' }));
 function fromStorage() {
@@ -21,7 +22,7 @@ function fromStorage() {
   data ??= {};
   return {
     theme: ['dark', 'light'].includes(data.theme) ? data.theme : null,
-    saved: Array.isArray(data.saved) ? data.saved.filter(id => Object.hasOwn(places, id)) : [],
+    saved: Array.isArray(data.saved) ? data.saved.filter(id => typeof id==='string') : [],
     checklist: Array.isArray(data.checklist) ? data.checklist : [],
     packing: Array.isArray(data.packing) ? data.packing : [],
     budget: {
@@ -101,7 +102,8 @@ function render(scroll = false) {
     day: () => itinerary(selected || today || 1, today, photos, routes),
     map: () => mapView(selected),
     explore: () => directory(Object.hasOwn(directoryTabs, tab) ? tab : 'food', photos, state.saved),
-    transport: transportView,
+    plan: () => planner(selected),
+    transport: () => transportView(routes),
     budget: () => budgetView(state.budget),
     tools: () => toolsView(Object.hasOwn(toolTabs, tab) ? tab : 'checklist', state, photos),
     credits: () => credits(photos),
@@ -299,6 +301,7 @@ if ('serviceWorker' in navigator) {
 
 document.querySelector('#share').innerHTML = icon('share');
 document.querySelector('#share').title = '分享網址';
+await initPlanner(notify, () => render());
 updateTheme();
 render();
 setInterval(() => {
