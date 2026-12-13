@@ -1,5 +1,5 @@
 import { overnight, dayPanel, directoryPanel } from './planner.mjs';
-import { trip, days, statuses, checklist, packing, phrases, expenses } from './data/trip.mjs';
+import { trip, days, statuses, checklist, packing, phrases } from './data/trip.mjs';
 import { categories, places } from './data/places.mjs';
 import { flights, transport, emergency, keySources } from './data/reference.mjs';
 import { icon, escape, ext, sourceLinks, heading, placeLink, directionLink, photo } from './ui.mjs';
@@ -105,8 +105,8 @@ export function itinerary(dayNumber, current, photos, routes) {
 export const directoryTabs = { food: '美食', stays: '酒店及溫泉', activities: '戶外活動' };
 const directoryTypes = { food: 'food', stays: 'stay', activities: 'activity' };
 const directoryIntro = {
-  food: '大阪晚餐、海膽火鍋、高知美食，大家可以逐日加心水餐廳。下方推薦只供參考。',
-  stays: '1 月 10 日入住鳴門 Airbnb 獨立屋，連住兩晚，12 日退房。其餘四晚等大家一齊揀，第四晚想要私人溫泉同一泊兩食。',
+  food: '睇餐廳特色、位置同預約資料。見到啱食嘅，可以直接加入同行提議。',
+  stays: '睇已選住宿同仲未決定嘅日子。第四晚想搵私人溫泉、一泊兩食。',
   activities: '出發前核對冬季營運、集合點及風浪。未取得可用名額的活動保留待確認標示。',
 };
 
@@ -119,7 +119,7 @@ export function placeCard(photos, id, saved) {
       <h3>${escape(p.name)}</h3>
       <p>${escape(p.description)}</p>
       ${p.price ? '<p>' + escape(p.price) + '</p>' : ''}
-      <div class="place-actions">${placeLink(id)} ${directionLink(id, '導航')} ${p.type==='food'?'<button class="text-button" data-seed="'+id+'">加入提議</button>':''}</div>
+      <div class="place-actions">${placeLink(id)} ${directionLink(id, '導航')} ${['food','activity'].includes(p.type)?'<button class="text-button" data-seed="'+id+'">加入提議</button>':''}</div>
     </div>
   </article>`;
 }
@@ -133,8 +133,9 @@ export function directory(tab, photos, saved) {
   return `<div class="wrap page-body">
     ${heading('EXPLORE', directoryTabs[tab], directoryIntro[tab])}
     <nav class="chip-row" aria-label="旅遊主題">${Object.entries(directoryTabs).map(([key, name]) => `<a class="chip" href="#explore/${key}" ${tab === key ? 'aria-current="true"' : ''}>${name}</a>`).join('')}</nav>
-    ${tab==='activities'?'':directoryPanel(directoryTypes[tab])}
-    ${tab==='stays'?'':'<h2 class="suggest-title">'+(tab==='food'?'沿途餐廳參考':'戶外活動資料')+'</h2>'}
+    <div class="guide-bridge"><a href="#plan">${icon('people')} 去一齊計劃睇提議 ↗</a></div>
+    ${directoryPanel(directoryTypes[tab])}
+    ${tab==='stays'?'':'<h2 class="suggest-title">'+(tab==='food'?'沿途餐廳參考':'活動指南')+'</h2>'}
     <div class="directory">${Object.keys(places).filter(id => tab!=='stays' && places[id].type === directoryTypes[tab]).map(id => placeCard(photos, id, saved)).join('')}</div>
   </div>`;
 }
@@ -181,36 +182,6 @@ export function transportView(routes) {
       <p class="subtext">只計已知路段。未包括待定住宿、餐廳、渡輪同臨時繞路。撳日期睇每段車程。首三日以 JR 鳴門站代作住宿區參考。第三日只計到觀潮碼頭，滑翔傘集合地點待確認。</p>
     </section>
   </div>`;
-}
-
-const expenseStatus = { estimate: '估算', confirmed: '已確認', paid: '已付款' };
-export function budgetView(budget) {
-  return `<div class="wrap page-body">
-    ${heading('TRIP BUDGET', '旅費計算器', '輸入各項三人合計開支，按付款狀態標記。資料只儲存在目前瀏覽器。')}
-    <div class="budget-top">
-      <section class="data-panel"><h2>總預算</h2><div class="money" data-money="total-hkd"></div><p data-money="total-jpy"></p></section>
-      <section class="data-panel"><h2>3 人平均</h2><div class="money" data-money="average-hkd"></div><p data-money="average-jpy"></p></section>
-    </div>
-    <section class="data-panel">
-      <h2>換算匯率</h2>
-      <label for="rate">1 日圓 = 港幣</label>
-      <div class="rate-input"><input id="rate" name="rate" type="number" min="0" step="0.00001" inputmode="decimal" placeholder="輸入你嘅匯率" value="${escape(budget.rate)}"></div>
-      <p class="subtext" id="rate-note">用換錢或信用卡實際匯率。填好後即可換算兩種貨幣。</p>
-    </section>
-    <div class="budget-statuses">${['paid', 'confirmed', 'estimate'].map(status => `
-      <section class="data-panel"><h3>${expenseStatus[status]}</h3><div class="money" data-money="${status}-hkd"></div><small data-money="${status}-jpy"></small></section>`).join('')}</div>
-    <section class="data-panel">
-      <h2>開支明細</h2>
-      <div class="budget-rows">${expenses.map((name, i) => {
-        const row = budget.rows[i];
-        return `<div class="budget-row">
-          <label for="expense-${i}">${name}</label>
-          <input type="number" id="expense-${i}" inputmode="decimal" min="0" step="0.01" data-expense="${i}" data-field="amount" value="${escape(row?.amount)}" placeholder="金額">
-          <select aria-label="${name} 貨幣" data-expense="${i}" data-field="currency">${['JPY', 'HKD'].map(c => '<option ' + (c === row?.currency ? 'selected' : '') + '>' + c + '</option>').join('')}</select>
-          <select aria-label="${name} 狀態" data-expense="${i}" data-field="status">${Object.entries(expenseStatus).map(([k, v]) => '<option value="' + k + '" ' + (k === row?.status ? 'selected' : '') + '>' + v + '</option>').join('')}</select>
-        </div>`;
-      }).join('')}</div>
-    </section></div>`;
 }
 
 const listChecks = (list, group, checked) => list.map(([id, label]) => `

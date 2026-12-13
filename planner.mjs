@@ -1,3 +1,4 @@
+import {members,validRecord,rateId} from './ledger.mjs';
 import {createChannel,inviteKey,validKey,connect,newer,types,statuses,limits,validEntry} from './board-sync.mjs';
 import {escape,ext,icon,heading} from './ui.mjs';
 import {mapsDirections} from './logic.mjs';
@@ -13,7 +14,7 @@ const options=(dict,chosen)=>Object.entries(dict).map(([k,v])=>'<option value="'
 const entries=new Map();
 let channel,room,online=0,network,loading=false,shared=false,notify,storeOK=true;
 const pending=()=>[...entries.values()].filter(r=>r.dirty).map(r=>r.event);
-const ordered=()=>[...entries.values()].filter(r=>r.entry).sort((a,b)=>a.entry.day-b.entry.day||b.event.created_at-a.event.created_at);
+const ordered=()=>[...entries.values()].filter(r=>r.entry && !r.entry.kind).sort((a,b)=>a.entry.day-b.entry.day||b.event.created_at-a.event.created_at);
 const rowKey=id=>channel.pubkey+'.'+id;
 
 function record(row,dirty) {
@@ -27,7 +28,7 @@ function receive(row) {
   if(old?.event.id===row.event.id) {
     if(old.dirty)record(row,false);
   } else if(newer(row.event,old?.event)) {
-    if(old?.dirty)notify('同一項建議有另一個版本，請核對最新內容。');
+    if(old?.dirty)notify('同一項紀錄有另一個版本，請核對最新內容。');
     record(row,false);
   }
 }
@@ -53,10 +54,37 @@ function refreshStatus(){
   for(const el of document.querySelectorAll('[data-sync-state]'))el.textContent=situation();
 }
 function refreshPanels(){
-  for(const el of document.querySelectorAll('[data-idea-list]'))el.innerHTML=list(+el.dataset.day,el.dataset.type);
+  for(const el of document.querySelectorAll('[data-idea-list]'))el.innerHTML=list(+el.dataset.day,el.dataset.type,el.hasAttribute('data-preview'));
   for(const el of document.querySelectorAll('[data-overnight]'))el.textContent=overnight(+el.dataset.overnight);
+  for(const el of document.querySelectorAll('[data-guide]'))el.innerHTML=guideRows(el.dataset.guide);
   refreshStatus();
+  document.dispatchEvent(new Event('notebook-change'));
 }
+
+export const inGroup=()=>shared;
+export function groupLedger(){
+  const rows=[...entries.values()].filter(r=>r.entry?.kind==='expense').sort((a,b)=>b.event.created_at-a.event.created_at || a.id.localeCompare(b.id));
+  const rateRow=entries.get(rateId);
+  return {rows,rate:rateRow?.entry?.rate||'',rateRow};
+}
+export async function updateGroup(id,entry,version){
+  if(!shared || !storeOK)throw Error('未能寫入同行帳簿，請檢查瀏覽器儲存設定。');
+  if(entry!==null && !validRecord(id,entry))throw Error('請核對金額、幣別同付款人。');
+  const assertCurrent=()=>{
+    const current=entries.get(id);
+    if(current?.event.id!==version || (current?.entry && !current.entry.kind))
+      throw Error('呢筆紀錄已更新，請關閉再睇最新版本。');
+  };
+  assertCurrent();
+  const event=await channel.seal(id,entry,entries.get(id)?.event);
+  assertCurrent();
+  record({entry,event,id},true);
+  network?.publish(event);
+  if(!storeOK)throw Error('本機儲存空間不足，請先匯出備份。');
+}
+export const syncLabel=()=>situation();
+export const groupVersion=id=>entries.get(id)?.event.id;
+
 export function overnight(day){
   const names=ordered().filter(r=>r.entry.day===day && r.entry.type==='stay' && r.entry.status==='confirmed').map(r=>r.entry.name);
   return days[day-1].overnight || names.join(' ／ ') || '住宿待填';
@@ -75,13 +103,13 @@ function card({entry:x,id,dirty}){
     <button type="button" class="text-button" data-remove="${id}">移除</button></div>
   </article>`;
 }
-function list(day,type){
+function list(day,type,preview=false){
   const selected=ordered().filter(({entry:x})=>x.day===day && (!type||type===x.type));
   const stayId=days[day-1].stayId;
   const booked=stayId&&(!type||type==='stay');
   const empty=type==='stay'?'住宿待填':type==='food'?'餐廳待填':day===4?'想搵有私人溫泉、包晚餐同早餐嘅旅館。':'未有建議，搵到合心水嘅地方就加落嚟。';
   return (booked?`<div class="stay-row">${icon('bed')} <button class="text-button" data-place="${stayId}">${escape(places[stayId].name)}</button> <span class="badge confirmed">${days[day-2]?.stayId===stayId?'續住':'入住'}</span> ${ext('Airbnb 房源',places[stayId].official)}</div>`:'')+
-    (selected.map(card).join('')||(!booked?'<p class="idea-empty">'+empty+'</p>':''));
+    (selected.map(row=>preview?`<div class="day-choice"><span class="badge">${row.entry.type==='stay' && stayId?'舊提議':statuses[row.entry.status]}</span> <strong>${escape(row.entry.name)}</strong> ${escape(row.entry.time)} ${ext('導航',mapsDirections(row.entry.name+' '+(row.entry.address||'日本')))}</div>`:card(row)).join('')||(!booked?'<p class="idea-empty">'+empty+'</p>':''));
 }
 const addButton=(day,type,label)=>'<button class="button ghost" type="button" data-add="'+type+'" data-day="'+day+'">＋ '+label+'</button>';
 function group(day,type='',compact=false){
@@ -97,28 +125,50 @@ function group(day,type='',compact=false){
   </section>`;
 }
 export function dayPanel(day) {
-  return `<section class="day-ideas"><div class="idea-heading"><strong>同行提議</strong><a href="#plan/${day}">一齊計劃 ↗</a></div><small data-sync-state>${situation()}</small>${group(day,'',true)}</section>`;
+  return `<section class="day-ideas"><div class="idea-heading"><strong>同行提議</strong><a href="#plan/${day}">編輯 Day ${day} ↗</a></div><small data-sync-state>${situation()}</small><div data-idea-list data-day="${day}" data-type="" data-preview>${list(day,'',true)}</div></section>`;
+}
+function guideRows(type) {
+  const chosen=ordered().filter(({entry:x})=>x.type===type && x.status==='confirmed' && !(type==='stay' && days[x.day-1].stayId));
+  const summary=({entry:x})=>`<div class="guide-line"><a href="#plan/${x.day}">${dayName(x.day)}</a><div><strong>${escape(x.name)}</strong>
+    <small>${[x.time,x.cost,x.address].filter(Boolean).map(escape).join(' · ')}</small></div>
+    ${ext('導航',mapsDirections(x.name+' '+(x.address||'日本')))}</div>`;
+  if(type!=='stay')return chosen.length?'<section class="picks"><h2>同行已選</h2>'+chosen.map(summary).join('')+'</section>':'';
+  const remaining=days.slice(0,-1).map((d,i)=>i+1).filter(n=>!days[n-1].stayId&&!chosen.some(r=>r.entry.day===n));
+  const first=places.narutoHome;
+  return `<section class="picks">
+    <div class="stay-feature"><div><div class="eyebrow">10 – 12 JAN · 兩晚</div><h2>${escape(first.name)}</h2>
+    <p>10 日入住，11 日續住，12 日退房。距離 JR 鳴門站約 800 米，設兩個免費車位。</p></div>
+    <div class="idea-actions"><button class="button" data-place="narutoHome">查看住宿</button>${ext('Airbnb 房源',first.official,'button ghost')}</div></div>
+    ${chosen.map(summary).join('')}
+    ${remaining.length?'<div class="open-nights"><strong>待揀住宿 · '+remaining.length+' 晚</strong>'+remaining.map(n=>'<a class="chip" href="#plan/'+n+'">'+dayName(n)+' ↗</a>').join('')+'</div>':''}
+  </section>`;
 }
 export function directoryPanel(type) {
-  return `<div class="plan-strip"><span data-sync-state>${situation()}</span><a href="#plan">邀請同行朋友 ↗</a></div>
-    <div class="ideas-grid">${days.slice(0,type==='stay'?6:7).map((_,i)=>group(i+1,type)).join('')}</div>`;
+  return `<div data-guide="${type}">${guideRows(type)}</div>`;
 }
 
 export function planner(day) {
   return `<div class="wrap page-body">
-    ${heading('TRIP NOTEBOOK','一齊計劃','將搵到嘅餐廳、住宿同活動加落相應日期，揀好就標記「已確認」。')}
+    ${heading('TRIP NOTEBOOK','一齊計劃','按日期加建議、揀心水。確認後會喺「食・住・玩」見到。')}
     <section class="share-panel">
-      <div class="idea-heading"><strong data-sync-state>${situation()}</strong>${shared?'<button class="text-button" data-reconnect>重新同步</button>':''}</div>
-      <p>${shared?'有邀請連結嘅人都可以睇同修改同一本手記。右上角分享掣只會分享公開行程。':'一個人先開啟協作，再將同一條邀請連結私訊俾另外兩位。開啟後，現有草稿都會一齊分享。'}</p>
+      <div class="idea-heading"><div><strong data-sync-state>${situation()}</strong>
+      <p>${shared?'行程提議同同行帳簿共用同一條邀請連結。':'由一人開啟協作，再私訊同一條連結俾另外兩位。'}</p></div>
       <div class="idea-actions">
         ${shared?'<button class="button" data-invite>複製協作連結</button>':'<button class="button" data-enable>開啟協作</button>'}
+        <a class="button ghost" href="#budget">${icon('wallet')} 旅費</a>
+      </div></div>
+      <details><summary>手記備份、同步及私隱</summary>
+        <div class="idea-actions">
         <button class="button ghost" data-backup>匯出備份</button>
         <button class="text-button" data-restore>匯入建議</button>
-        ${shared?'<button class="text-button" data-leave>離開群組</button>':''}
-      </div>
-      <p class="privacy">只填地點資料，唔好放訂單編號、私人電話或訂房管理連結。協作內容會先加密再傳到免費公共中繼站，保存期無保證。請保留邀請連結同定期備份。</p>
-      <details><summary>同步同私隱</summary><p>每項建議獨立同步，同一項同時編輯會保留一個版本。連線後先核對有冇待傳送項目，必要時撳「重新同步」。離線修改會喺重新連線時傳送。公共 Nostr 中繼站可見連線資料、隨機識別碼、時間同密文，可能保留舊版本。備份係未加密嘅建議清單，唔包含邀請連結、旅費、收藏或 Checklist。</p></details>
+        ${shared?'<button class="text-button" data-reconnect>重新同步</button><button class="text-button" data-leave>離開群組</button>':''}
+        </div>
+        <p>手記備份只包含行程建議。旅費請去「旅費」另行備份。備份檔未加密，請私下保管。</p>
+        <p>有邀請連結嘅人都可以睇同修改提議、同行開支同匯率。右上角只分享公開行程。勿填訂單編號或私人聯絡資料。</p>
+        <p>離線修改會喺重新連線時補傳。同一項同時修改只保留一個版本。公共中繼站可見連線資料、時間、隨機識別碼同密文，保存期無保證。</p>
+      </details>
     </section>
+    <div class="plan-intro"><h2>每日提議</h2><a href="#explore/food">搵食・住・玩 ↗</a></div>
     <nav class="chip-row" aria-label="建議日期"><a class="chip" href="#plan" ${!day?'aria-current="true"':''}>全部</a>${days.map((_,i)=>'<a class="chip" href="#plan/'+(i+1)+'" '+(day===i+1?'aria-current="true"':'')+'>Day '+(i+1)+'</a>').join('')}</nav>
     <div class="ideas-grid">${day?group(day):days.map((_,i)=>group(i+1)).join('')}</div>
   </div>`;
@@ -135,7 +185,7 @@ function editor(day,type,row,seed) {
     <div class="field-pair"><label>日期<select name="day">${options(Object.fromEntries(days.map((_,i)=>[i+1,dayName(i+1)])),day)}</select></label>
     <label>類別<select name="type">${options(types,type)}</select></label></div>
     ${input('name','名稱（必填）','餐廳、酒店或景點名稱')}
-    <div class="field-pair"><label>狀態<select name="status">${options(statuses,x.status||'idea')}</select></label>${input('author','提議人','暱稱')}</div>
+    <div class="field-pair"><label>狀態<select name="status">${options(statuses,x.status||'idea')}</select></label><label>提議人<select name="author"><option value="">未選擇</option>${[...new Set([...members,...(x.author?[x.author]:[])])].map(n=>'<option '+(n===x.author?'selected':'')+'>'+escape(n)+'</option>').join('')}</select></label></div>
     <div class="field-pair">${input('time','時段','晚餐、入住時間等')}${input('cost','預算','¥3,000／位')}</div>
     ${input('address','地區或地址','日本地址，方便導航')}${input('url','地圖或官網連結','https://','url')}
     <label>備註<textarea rows="2" name="note" maxlength="600" placeholder="招牌菜、三人房、私湯、泊車或預約安排">${escape(x.note)}</textarea></label>
@@ -208,7 +258,7 @@ export async function initPlanner(message,rerender) {
   if(invited!==undefined){
     history.replaceState(null,'','#plan');
     if(validKey(invited)){
-      if(read('active')===invited || confirm('加入同行手記？建議會加密後經公共中繼站同步。有邀請連結嘅人都可編輯。原有草稿會分開保存。'))storeOK=write('active',invited);
+      if(read('active')===invited || confirm('加入同行手記同帳簿？提議同群組開支會加密同步。連結持有人可查看及編輯。原有個人試算同草稿會分開保存。'))storeOK=write('active',invited);
     } else notify('邀請連結唔完整，請重新複製。');
   }
   shared=validKey(read('active')||'');
@@ -218,7 +268,8 @@ export async function initPlanner(message,rerender) {
   async function loadRow(value) {
     const {event,dirty}=JSON.parse(value);
     const row=await channel.open(event);
-    if(newer(event,entries.get(row.id)?.event)) entries.set(row.id,{...row,dirty});
+    const prior=entries.get(row.id);
+    if(newer(event,prior?.event) || (prior?.event.id===event.id && !dirty)) entries.set(row.id,{...row,dirty});
   }
   try{
     const keys=Object.keys(localStorage).filter(k=>k.startsWith(prefix+channel.pubkey+'.'));
@@ -237,19 +288,19 @@ export async function initPlanner(message,rerender) {
     const a=button.dataset;
     if(a.add)editor(+a.day,a.add);
     if(a.seed){
-      const p=places[a.seed], n=days.findIndex(d=>d.extras?.includes(a.seed))+1;
-      editor(n||1,'food',null,{name:p.name,address:p.address,url:p.official});
+      const p=places[a.seed], n=days.findIndex(d=>d.extras?.includes(a.seed)||d.stops.some(stop=>stop[2]===a.seed))+1;
+      editor(n||1,p.type,null,{name:p.name,address:p.address,url:p.official});
     }
-    if(a.edit){const r=entries.get(a.edit);if(r?.entry)editor(r.entry.day,r.entry.type,r)}
+    if(a.edit){const r=entries.get(a.edit);if(r?.entry&&!r.entry.kind)editor(r.entry.day,r.entry.type,r)}
     if(a.remove){
       const r=entries.get(a.remove);
-      if(r?.entry && confirm('移除「'+r.entry.name+'」？'+(shared?'同行朋友嘅手記亦會更新。':'')))await saveIdea(null,r);
+      if(r?.entry && !r.entry.kind && confirm('移除「'+r.entry.name+'」？'+(shared?'同行朋友嘅手記亦會更新。':'')))await saveIdea(null,r);
     }
     if('enable' in a){
       if(!storeOK)return notify('請允許瀏覽器儲存資料，並先匯出備份。');
-      if(!confirm('將呢本手記同現有草稿加密同步到免費公共中繼站？請只將協作連結私訊俾同行朋友。'))return;
+      if(!confirm('開啟同行手記同帳簿？現有行程草稿同之後嘅群組開支會加密同步，個人試算會分開保存。請只將邀請連結私訊俾同行朋友。'))return;
       if(!write('active',room))return notify('未能開啟協作，請檢查儲存空間。');
-      write('draft','');shared=true;sync();rerender();
+      write('draft','');shared=true;if(location.hash==='#budget/personal')history.replaceState(null,'','#budget');sync();rerender();
       notify('已開啟協作，請複製連結俾同行朋友。');
     }
     if('leave' in a && confirm('離開後要用原本邀請連結先可以再加入。請先備份同保存連結。')){if(write('active',''))location.reload();else notify('未能離開，請檢查瀏覽器儲存設定。')}

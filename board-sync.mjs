@@ -1,3 +1,4 @@
+import {validRecord,rateId} from './ledger.mjs';
 // NIP-78. Each idea is independently addressable. Only ciphertext and random identifiers leave the browser.
 import { finalizeEvent, verifyEvent, getPublicKey } from './assets/signing.mjs';
 
@@ -46,7 +47,7 @@ export async function createChannel(secret) {
     if (event.tags[0]?.[0]!=='d' || !/^[0-9a-f-]{36}$/.test(id)) throw Error('invalid key');
     const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(event.content.slice(0,16)),additionalData:encoder.encode(id)},key,from64(event.content.slice(16)));
     const entry=JSON.parse(new TextDecoder().decode(data));
-    if (entry!==null && !validEntry(entry)) throw Error('invalid data');
+    if (entry!==null && !(entry.kind || id===rateId ? validRecord(id,entry) : validEntry(entry))) throw Error('invalid data');
     return {id,entry,event};
   }
   return {pubkey,seal,open};

@@ -1,8 +1,9 @@
+import {budgetView, initBudget} from './budget.mjs';
 import { planner, initPlanner } from './planner.mjs';
 import { trip, days, checklist, packing, expenses } from './data/trip.mjs';
 import { places } from './data/places.mjs';
-import { countdown, japanDay, budgetTotals } from './logic.mjs';
-import { home, itinerary, directory, directoryTabs, placeDetails, transportView, budgetView, toolsView, toolTabs, favoritesPanel, credits } from './views.mjs';
+import { countdown, japanDay } from './logic.mjs';
+import { home, itinerary, directory, directoryTabs, placeDetails, transportView, toolsView, toolTabs, favoritesPanel, credits } from './views.mjs';
 import { mapView, mountMap } from './map.mjs';
 import { icon } from './ui.mjs';
 
@@ -81,7 +82,7 @@ function updateTheme() {
 function navLinks(mobile) {
   const items = mobile ? nav.filter(([key]) => !['explore', 'transport'].includes(key)) : nav;
   return items.map(([key, name, glyph]) => {
-    const active = view === key || (mobile && key === 'tools' && ['transport', 'explore', 'credits'].includes(view));
+    const active = view === key || (mobile && ((key === 'tools' && ['transport', 'credits'].includes(view)) || (key==='plan' && view==='explore')));
     return `<a href="#${key}" ${active ? 'aria-current="page"' : ''}>${mobile ? icon(glyph) : ''}<span>${name}</span></a>`;
   }).join('');
 }
@@ -104,7 +105,7 @@ function render(scroll = false) {
     explore: () => directory(Object.hasOwn(directoryTabs, tab) ? tab : 'food', photos, state.saved),
     plan: () => planner(selected),
     transport: () => transportView(routes),
-    budget: () => budgetView(state.budget),
+    budget: budgetView,
     tools: () => toolsView(Object.hasOwn(toolTabs, tab) ? tab : 'checklist', state, photos),
     credits: () => credits(photos),
   };
@@ -112,7 +113,6 @@ function render(scroll = false) {
   document.querySelector('[data-nav]').innerHTML = navLinks(false);
   document.querySelector('[data-mobile-nav]').innerHTML = navLinks(true);
   updateCountdown();
-  updateBudget();
   updateChecks();
   updateOffline();
   const mapElement = document.querySelector('#trip-map');
@@ -131,22 +131,6 @@ function updateCountdown() {
   element.textContent = now < Date.parse(trip.departure)
     ? daysLeft + ' 日 ' + String(hours).padStart(2, '0') + ' 時 ' + String(minutes).padStart(2, '0') + ' 分'
     : japanDay() <= trip.last ? '旅程進行中' : '旅程已結束';
-}
-
-const formatCurrency = {
-  hkd: new Intl.NumberFormat('zh-HK', { style: 'currency', currency: 'HKD', currencyDisplay: 'code' }),
-  jpy: new Intl.NumberFormat('ja-JP', { style: 'currency', currency: 'JPY' }),
-};
-function updateBudget() {
-  const labels = document.querySelectorAll('[data-money]');
-  if (!labels.length) return;
-  const { total, statuses } = budgetTotals(state.budget.rows, state.budget.rate);
-  for (const element of labels) {
-    const [kind, currency] = element.dataset.money.split('-');
-    const value = (statuses[kind] ?? total)[currency.toUpperCase()];
-    element.textContent = value === null ? (currency === 'hkd' ? 'HKD —' : '¥ —')
-      : formatCurrency[currency].format(kind === 'average' ? value / trip.travelers : value);
-  }
 }
 
 function updateChecks() {
@@ -239,12 +223,6 @@ document.addEventListener('click', async event => {
 
 document.addEventListener('input', event => {
   const target = event.target;
-  if (target.id === 'rate' || target.dataset.expense !== undefined) {
-    if (target.id === 'rate') state.budget.rate = target.value;
-    else state.budget.rows[Number(target.dataset.expense)][target.dataset.field] = target.value;
-    save();
-    updateBudget();
-  }
   if (target.dataset.checkGroup) {
     const group = target.dataset.checkGroup;
     state[group] = toggleItem(state[group], target.dataset.checkId, target.checked);
@@ -301,6 +279,7 @@ if ('serviceWorker' in navigator) {
 
 document.querySelector('#share').innerHTML = icon('share');
 document.querySelector('#share').title = '分享網址';
+initBudget(state.budget,notify);
 await initPlanner(notify, () => render());
 updateTheme();
 render();

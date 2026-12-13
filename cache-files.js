@@ -1,4 +1,4 @@
-self.TRIP_REVISION = "57367a66152550e1";
+self.TRIP_REVISION = "6345409029e7855e";
 self.TRIP_FILES = [
   "./app.mjs",
   "./assets/angel.webp",
@@ -31,6 +31,7 @@ self.TRIP_FILES = [
   "./assets/tokushima.webp",
   "./assets/wagyu.webp",
   "./board-sync.mjs",
+  "./budget.mjs",
   "./data/japan.json",
   "./data/photos.json",
   "./data/places.mjs",
@@ -38,6 +39,7 @@ self.TRIP_FILES = [
   "./data/routes.json",
   "./data/trip.mjs",
   "./index.html",
+  "./ledger.mjs",
   "./logic.mjs",
   "./map.mjs",
   "./planner.mjs",
