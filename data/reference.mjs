@@ -25,6 +25,8 @@ export const emergency = [
 
 export const keySources = [
   ['鳴門 Airbnb 獨立屋｜1 月 10–12 日', places.narutoHome.official],
+  ['GOD VALLEY 小木屋｜1 月 12–13 日', places.godValley.official],
+  ['GOD VALLEY 旅宿官網', places.godValley.links[0][1]],
   ['二次元之森｜火影忍者忍里', 'https://nijigennomori.com/naruto_shinobizato/'],
   ['大塚國際美術館開館日曆', 'https://o-museum.or.jp/pages/30/'],
   ['鳴門市 2027 年 1 月潮汐', 'https://www.naruto-kankou.jp/uzu/?str_month=1&str_year=2027'],

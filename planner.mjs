@@ -134,11 +134,21 @@ function guideRows(type) {
     ${ext('導航',mapsDirections(x.name+' '+(x.address||'日本')))}</div>`;
   if(type!=='stay')return chosen.length?'<section class="picks"><h2>同行已選</h2>'+chosen.map(summary).join('')+'</section>':'';
   const remaining=days.slice(0,-1).map((d,i)=>i+1).filter(n=>!days[n-1].stayId&&!chosen.some(r=>r.entry.day===n));
-  const first=places.narutoHome;
+  const stays=days.flatMap((d,i)=>{
+    const id=d.stayId;
+    if(!id || days[i-1]?.stayId===id)return [];
+    let end=i+1;
+    while(days[end]?.stayId===id)end++;
+    const stay=places[id];
+    const date=n=>Number(days[n].date.slice(-2));
+    const nights=end-i;
+    const dates=days.slice(i,end+1).map((_,j)=>date(i+j)+' 日'+(j===0?'入住':j===nights?'退房':'續住')).join('，');
+    return [`<div class="stay-feature" data-stay="${id}"><div><div class="eyebrow">${date(i)} – ${date(end)} JAN · ${nights} 晚</div><h2>${escape(stay.name)}</h2>
+      <p>${dates}。${escape(stay.staySummary)}</p></div>
+      <div class="idea-actions"><button class="button" data-place="${id}">查看住宿</button>${ext('Airbnb 房源',stay.official,'button ghost')}</div></div>`];
+  });
   return `<section class="picks">
-    <div class="stay-feature"><div><div class="eyebrow">10 – 12 JAN · 兩晚</div><h2>${escape(first.name)}</h2>
-    <p>10 日入住，11 日續住，12 日退房。距離 JR 鳴門站約 800 米，設兩個免費車位。</p></div>
-    <div class="idea-actions"><button class="button" data-place="narutoHome">查看住宿</button>${ext('Airbnb 房源',first.official,'button ghost')}</div></div>
+    ${stays.join('')}
     ${chosen.map(summary).join('')}
     ${remaining.length?'<div class="open-nights"><strong>待揀住宿 · '+remaining.length+' 晚</strong>'+remaining.map(n=>'<a class="chip" href="#plan/'+n+'">'+dayName(n)+' ↗</a>').join('')+'</div>':''}
   </section>`;
@@ -197,7 +207,7 @@ function editor(day,type,row,seed) {
   const checkDay=()=>{
     const disabled=!allowed(+form.elements.day.value,'stay');
     form.elements.type.querySelector('[value=stay]').disabled=disabled;
-    if(disabled && form.elements.type.value==='stay') {form.elements.type.value='';error.textContent='首兩晚已選定，最後一日返港。請揀其他日期或類別。'}
+    if(disabled && form.elements.type.value==='stay') {form.elements.type.value='';error.textContent='呢日已有住宿安排或當日返港，請揀其他日期或類別。'}
     else error.textContent='';
   };
   form.elements.day.onchange=checkDay;

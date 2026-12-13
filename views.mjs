@@ -23,7 +23,7 @@ export function home(photos, current) {
           <div class="eyebrow">${tick} 日本・四國 &nbsp; / &nbsp; JANUARY 2027</div>
           <h1 id="home-title"><span>Shikoku</span><span class="hero-line">Road Trip</span></h1>
           <p class="hero-zh">四國自駕之旅</p>
-          <p class="hero-desc">喺大阪食過晚飯，經淡路島去鳴門住兩晚。睇完漩渦，去三好飛滑翔傘、喺仁淀川划艇，經小豆島同姬路返香港。</p>
+          <p class="hero-desc">喺大阪食過晚飯，經淡路島去鳴門住兩晚。睇完漩渦，去三好飛滑翔傘、住仁淀川畔小木屋，再喺河上划艇，經小豆島同姬路返香港。</p>
           <div class="hero-actions">
             <a class="button" href="#day${current ? '/' + current : ''}">${icon('calendar')} ${current ? '查看今日行程' : '探索每日行程'}</a>
             <a class="button ghost" href="#plan">${icon('people')} 一齊計劃</a>
@@ -68,7 +68,7 @@ export function itinerary(dayNumber, current, photos, routes) {
   const legs = routes.filter(r => r.day === dayNumber);
   const legList = legs.flatMap(r => r.legs.map((leg, i) => {
     const [first, next] = r.ids.slice(i, i + 2);
-    return `<li>${escape(places[first].mapLabel || places[first].name)} → ${escape(places[next].mapLabel || places[next].name)}<br><strong>${leg.km} km・約 ${leg.minute} 分鐘</strong></li>`;
+    return `<li>${escape(places[first].mapLabel || places[first].name)} → ${escape(places[next].mapLabel || places[next].name)}<br><strong>${leg.km} km・${leg.timeNote ? escape(leg.timeNote) : '約 '+leg.minute+' 分鐘'}</strong></li>`;
   })).join('');
   return `<div class="wrap page-body">
     ${heading('DAILY ITINERARY', '每日行程', '日本行程用當地時間，香港起飛及抵港用香港時間。用「一齊計劃」分享住宿同餐廳。')}
@@ -179,7 +179,7 @@ export function transportView(routes) {
     <section class="data-panel">
       <h2>每日駕駛距離</h2><div class="table-scroll"><table><thead><tr><th scope="col">日期</th><th scope="col">陸路參考</th></tr></thead>
       <tbody>${days.map((d, i) => `<tr><th scope="row"><a href="#day/${i + 1}">Day ${i + 1} · ${dateShort(d.date)}</a></th><td>${routeSummary(routes,i+1)}</td></tr>`).join('')}</tbody></table></div>
-      <p class="subtext">只計已知路段。未包括待定住宿、餐廳、渡輪同臨時繞路。撳日期睇每段車程。首三日以 JR 鳴門站代作住宿區參考。第三日只計到觀潮碼頭，滑翔傘集合地點待確認。</p>
+      <p class="subtext">只計已知路段。未包括待定住宿、餐廳、渡輪同臨時繞路。撳日期睇每段車程。首三日以 JR 鳴門站代作住宿區參考。第三日只計鳴門站至觀潮碼頭、高知市區至 GOD VALLEY 兩段，滑翔傘集合地點待確認。第四日由小木屋出發。</p>
     </section>
   </div>`;
 }

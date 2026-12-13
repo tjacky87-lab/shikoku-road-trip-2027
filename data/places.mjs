@@ -31,6 +31,7 @@ export const places = {
     official: 'https://www.jb-highway.co.jp/sapa/awaji_down.html',
   },
   narutoHome: {
+    staySummary: '距離 JR 鳴門站約 800 米，設兩個免費車位。',
     name: '鳴門 Airbnb 獨立屋', ja: '徳島県鳴門市・鳴門駅周辺', type: 'stay', status: 'chosen', checked: '2026-12-13',
     description: '2025 年翻新嘅整間獨立屋，距離 JR 鳴門站約 800 米。設有 1 間睡房、6 張床、1 間浴室、廚房及 Wi-Fi。',
     hours: '2027 年 1 月 10 日入住，1 月 12 日退房，3 位成人連住兩晚。實際時間按旅居主人指示。',
@@ -38,6 +39,16 @@ export const places = {
     coords: [34.17917, 134.608675], mapLabel: 'JR 鳴門站（住宿區參考）', nav: 'JR 鳴門駅 徳島県鳴門市',
     official: 'https://www.airbnb.com.hk/rooms/1519085466799203052?adults=3&check_in=2027-01-10&check_out=2027-01-12',
     links: [['鳴門站位置參考','https://postcode.teraren.com/stations/2756']],
+  },
+  godValley: {
+    name: 'GOD VALLEY 仁淀川小木屋', ja: '仁淀川体験の宿 ログハウス GOD VALLEY', type: 'stay', status: 'chosen', checked: '2026-12-13',
+    staySummary: '高知縣いの町嘅河畔獨立小木屋，有柴火爐、廚房同免費泊車。',
+    description: '喺仁淀川畔包下一整間小木屋。屋內有柴火爐、廚房、洗衣機同 Wi-Fi，屋外有庭院同露台。房源列明可自助入住。',
+    hours: '2027 年 1 月 12 日入住，1 月 13 日退房，3 位成人住一晚。實際入住及退房時間以旅居主人通知為準。',
+    address: '高知県吾川郡いの町神谷448', coords: [33.5567318,133.3802558],
+    parking: '旅宿官網列明有 6 個免費車位。', reservation: '已選定住宿。晚飯前先核對自助入住指引，翌朝按獨木舟集合時間安排退房。',
+    official: 'https://www.airbnb.com.hk/rooms/640917690560791294?adults=3&check_in=2027-01-12&check_out=2027-01-13',
+    links: [['旅宿官網・位置及設施','https://r.goope.jp/godvalley/about'],['いの町觀光指南','https://www.inofan.jp/spot/lodging/n452/']],
   },
   ninja: {
     name: '火影忍者 · 二次元之森忍里', ja: 'ニジゲンノモリ NARUTO＆BORUTO 忍里', type: 'sight', status: 'pending', checked: '2026-12-13',
