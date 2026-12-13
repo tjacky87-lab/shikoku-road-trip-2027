@@ -8,33 +8,34 @@ export const trip = {
 };
 
 export const statuses = {
-  booked: '住宿已確認', planned: '已確認行程', pending: '待確認', candidate: '候選', backup: '後備',
+  chosen: '住宿已選定', planned: '已確認行程', pending: '待確認', candidate: '候選', backup: '後備',
 };
 
 export const days = [
   {
-    date: '2027-01-10', weekday: '日', title: '大阪晚餐與淡路島私人別墅', overnight: 'AMI awaji', photo: 'awaji',
+    date: '2027-01-10', weekday: '日', title: '大阪晚餐、經淡路島到鳴門', stayId: 'narutoHome', overnight: '鳴門 Airbnb 獨立屋', photo: 'awaji',
     color: '#477357',
-    intro: '關西機場取車後，先喺大阪食晚餐，再經明石海峽大橋去南淡路。第一晚已確認入住 AMI awaji。',
-    backup: '落機或取車延誤，就揀沿途方便泊車嘅大阪餐廳，提早同別墅確認夜間入住安排。',
-    route: ['kix', 'awaji', 'ami'],
+    intro: '關西機場取車後，先喺大阪食晚餐，再經明石海峽大橋、淡路島同大鳴門橋去鳴門，入住獨立屋，連住兩晚。',
+    backup: '落機或取車延誤，就揀沿途方便泊車嘅大阪餐廳，提早同旅居主人確認夜間入住安排。',
+    route: ['kix', 'awaji', 'narutoHome'],
     extras: ['toyota'],
     stops: [
       ['11:50', 'UO898 香港出發', 'hkg'], ['16:25', '抵達關西機場 T1', 'kix'],
       ['18:00–18:30', '取車、出發', 'toyota', 'pending'], ['傍晚', '大阪晚餐', null, 'pending'],
-      ['晚上', '淡路島私人別墅 · AMI awaji', 'ami', 'booked'],
+      ['晚上', '入住鳴門 Airbnb 獨立屋（第 1 晚）', 'narutoHome', 'chosen'],
     ],
   },
   {
-    date: '2027-01-11', weekday: '一', title: '海膽火鍋、大塚國際美術館與火影忍者', overnight: '', photo: 'museum',
+    date: '2027-01-11', weekday: '一', title: '海膽火鍋、大塚國際美術館與火影忍者', stayId: 'narutoHome', overnight: '鳴門 Airbnb 獨立屋', photo: 'museum',
     color: '#31698a',
-    intro: '海膽火鍋餐廳待揀。美術館喺鳴門，火影忍者「忍里」喺淡路島北面，兩站之間要折返過橋，估算車程約 59 分鐘，揀餐廳時一齊夾時間。',
+    intro: '由鳴門出發，海膽火鍋餐廳待揀。大塚國際美術館去淡路島「忍里」車程約 59 分鐘，夜晚由「忍里」返鳴門站一帶約 62 分鐘，返同一間民宿過夜。',
     backup: '遇上大雨，以室內美術館為先。出發前查忍里最遲入場時間、戶外任務同大橋通行狀況。',
-    route: ['ami', 'museum', 'ninja'],
+    route: ['narutoHome', 'museum', 'ninja', 'narutoHome'],
     stops: [
-      ['出發', '淡路島別墅退房', 'ami'], ['用餐', '海膽火鍋', null, 'pending'],
+      ['出發', '由鳴門獨立屋出發', 'narutoHome'], ['用餐', '海膽火鍋', null, 'pending'],
       ['參觀', '大塚國際美術館', 'museum', 'planned', '優先'],
       ['遊玩', '火影忍者 · 二次元之森忍里', 'ninja', 'pending'],
+      ['晚上', '返回鳴門 Airbnb 獨立屋（第 2 晚）', 'narutoHome', 'chosen'],
     ],
   },
   {
@@ -42,9 +43,10 @@ export const days = [
     color: '#a65d35',
     intro: '鳴門大潮時間為 08:40 同 15:10。想先睇漩渦，再去三好飛滑翔傘，要先問清楚集合時間同地點。',
     backup: '停航可查渦之道開放情況。遇上強風、落雪或滑翔傘取消，就按路況直接去高知搵食。',
-    route: ['naruto', 'paraglide', 'kochiCity'],
+    route: ['narutoHome', 'naruto', 'paraglide', 'kochiCity'],
     extras: ['yakiniku', 'petits'],
     stops: [
+      ['早上', '鳴門 Airbnb 退房、帶齊行李', 'narutoHome'],
       ['早上擬定', '鳴門漩渦', 'naruto', 'pending', '優先'],
       ['時間待夾', '1,000 米雙人滑翔傘', 'paraglide', 'pending', '優先'],
       ['晚上', '高知美食', 'kochiCity'],
@@ -110,8 +112,8 @@ export const days = [
 
 export const checklist = [
   ['car', '確認租車、雪胎、ETC 卡、渡輪許可及保障'],
-  ['ami-arrival', '同 AMI awaji 核對夜間入住安排'],
-  ['stays-2-6', '第 2 至 6 晚住宿、三人床位及第四晚私湯一泊兩食'],
+  ['naruto-home-arrival', '核對鳴門 Airbnb 1 月 10–12 日訂單、夜間入住及泊車入口'],
+  ['stays-3-6', '第 3 至 6 晚住宿、三人床位及第四晚私湯一泊兩食'],
   ['ferries', '兩程汽車渡輪車位及報到時間'],
   ['paraglide', '三人 1,000 米滑翔傘'],
   ['kayak', '透明獨木舟 09:30 時段及分艇'],

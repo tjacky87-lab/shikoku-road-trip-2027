@@ -1,3 +1,5 @@
+import { places } from './places.mjs';
+
 export const flights = [
   { code: 'UO898', date: '1 月 10 日（日）', origin: '香港 HKG', depart: '11:50', destination: '大阪關西 KIX T1', arrive: '16:25' },
   { code: 'UO899', date: '1 月 16 日（六）', origin: '大阪關西 KIX T1', depart: '17:20', destination: '香港 HKG', arrive: '21:00' },
@@ -22,7 +24,7 @@ export const emergency = [
 ];
 
 export const keySources = [
-  ['AMI awaji｜淡路島觀光協會', 'https://www.awajishima-kanko.jp/manual/detail.html?bid=1117'],
+  ['鳴門 Airbnb 獨立屋｜1 月 10–12 日', places.narutoHome.official],
   ['二次元之森｜火影忍者忍里', 'https://nijigennomori.com/naruto_shinobizato/'],
   ['大塚國際美術館開館日曆', 'https://o-museum.or.jp/pages/30/'],
   ['鳴門市 2027 年 1 月潮汐', 'https://www.naruto-kankou.jp/uzu/?str_month=1&str_year=2027'],

@@ -30,11 +30,14 @@ export const places = {
     parking: '下行服務區停車場。各餐飲店營業時間各異。',
     official: 'https://www.jb-highway.co.jp/sapa/awaji_down.html',
   },
-  ami: {
-    name: 'AMI awaji', ja: 'AMI awaji', type: 'stay', coords: [34.2711975, 134.6720197], status: 'booked', checked: '2026-12-13',
-    description: '1 月 10 日已確認入住。南淡路每日只接待一組客人嘅獨棟別墅，附露天浴池。',
-    address: '兵庫県南あわじ市阿那賀337-1', parking: '可泊兩架車。', reservation: '入住方式、最遲到達時間同退房時間請睇私人訂房通知。',
-    official: 'https://www.awajishima-kanko.jp/manual/detail.html?bid=1117',
+  narutoHome: {
+    name: '鳴門 Airbnb 獨立屋', ja: '徳島県鳴門市・鳴門駅周辺', type: 'stay', status: 'chosen', checked: '2026-12-13',
+    description: '2025 年翻新嘅整間獨立屋，距離 JR 鳴門站約 800 米。設有 1 間睡房、6 張床、1 間浴室、廚房及 Wi-Fi。',
+    hours: '2027 年 1 月 10 日入住，1 月 12 日退房，3 位成人連住兩晚。實際時間按旅居主人指示。',
+    parking: '住宿設有兩個免費車位。', reservation: '已選定住宿。請核對 Airbnb 訂單日期、夜間入住安排及泊車入口。地圖只標示鳴門站，前往民宿請用私人訂單地址。',
+    coords: [34.17917, 134.608675], mapLabel: 'JR 鳴門站（住宿區參考）', nav: 'JR 鳴門駅 徳島県鳴門市',
+    official: 'https://www.airbnb.com.hk/rooms/1519085466799203052?adults=3&check_in=2027-01-10&check_out=2027-01-12',
+    links: [['鳴門站位置參考','https://postcode.teraren.com/stations/2756']],
   },
   ninja: {
     name: '火影忍者 · 二次元之森忍里', ja: 'ニジゲンノモリ NARUTO＆BORUTO 忍里', type: 'sight', status: 'pending', checked: '2026-12-13',

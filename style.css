@@ -211,7 +211,7 @@ dialog::backdrop{background:#0c1914a8;backdrop-filter:blur(4px)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 /* Trip notebook */
-.plan-strip,.idea-heading,.idea-label,.idea-links,.idea-actions,.ami-row{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
+.plan-strip,.idea-heading,.idea-label,.idea-links,.idea-actions,.stay-row{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
 .idea-heading,.plan-strip{justify-content:space-between}
 .plan-strip,.share-panel,.day-ideas{background:var(--soft);border-radius:9px;margin-bottom:22px;padding:clamp(15px,2.4vw,27px)}
 .plan-strip{padding-block:12px;font-size:.91rem}
@@ -228,11 +228,11 @@ dialog::backdrop{background:#0c1914a8;backdrop-filter:blur(4px)}
 .idea-group{min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:clamp(14px,2vw,24px)}
 .idea-heading a,.plan-strip a,.idea-links a{font-weight:740;color:var(--forest);text-underline-offset:4px}
 .idea-heading span{font-size:.9rem;color:var(--sub)}
-.idea-empty,.ami-row{padding:.85rem 0;font-size:.94rem}
+.idea-empty,.stay-row{padding:.85rem 0;font-size:.94rem}
 .idea-item{padding:1rem 0;border-top:1px solid var(--line);margin-top:.6rem}
 .idea-label{color:var(--sub)}
-.idea-label .icon,.ami-row .icon{width:1.1rem;height:1.1rem}
-.badge.confirmed,.badge.booked{background:var(--forest);color:var(--white)}
+.idea-label .icon,.stay-row .icon{width:1.1rem;height:1.1rem}
+.badge.confirmed,.badge.chosen{background:var(--forest);color:var(--white)}
 .idea-links{gap:1.05rem;margin-top:.62rem}
 .idea-links button,.idea-links a{min-height:34px;display:flex;align-items:center}
 .idea-links button:last-child{color:var(--accent)}

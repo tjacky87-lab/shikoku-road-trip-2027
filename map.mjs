@@ -33,7 +33,8 @@ export function mountMap(element, selected, coastline, routes, compact = false) 
     element.textContent = '地圖元件載入失敗。可透過每日行程開啟 Google Maps。';
     return { remove() {}, filter() {}, locate() {} };
   }
-  const map = Leaflet.map(element, { scrollWheelZoom: false, zoomControl: !compact, minZoom: 6, maxZoom: 16, zoomSnap: 0.25 });
+  // The route view can unmount before Leaflet's deferred zoom ends.
+  const map = Leaflet.map(element, { zoomAnimation: false, scrollWheelZoom: false, zoomControl: !compact, minZoom: 6, maxZoom: 16, zoomSnap: 0.25 });
   map.fitBounds(allBounds, { padding: [24, 20], maxZoom: 12 });
   map.attributionControl.setPrefix(false).addAttribution('Natural Earth · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>／OSRM');
   if (coastline) Leaflet.geoJSON(coastline, {
@@ -76,25 +77,25 @@ export function mountMap(element, selected, coastline, routes, compact = false) 
     markers.clearLayers();
     markerById.clear();
     const list = document.querySelector('#map-list');
-    const ids = compact ? ['kix', 'ami', 'ninja', 'naruto', 'kochiCity', 'kayak', 'dogo', 'aquarium', 'angel', 'himeji']
+    const ids = compact ? ['kix', 'narutoHome', 'ninja', 'naruto', 'kochiCity', 'kayak', 'dogo', 'aquarium', 'angel', 'himeji']
       : [...pointDays.keys()].filter(id => category === 'all' || places[id].type === category);
     for (const id of ids) {
       const p = places[id];
       if (!p.coords) continue;
       const n = pointDays.get(id);
       const m = Leaflet.marker(p.coords, {
-        title: p.name, alt: p.name, riseOnHover: true,
+        title: p.mapLabel || p.name, alt: p.mapLabel || p.name, riseOnHover: true,
         icon: Leaflet.divIcon({ className: 'map-pin', html: String(n), iconAnchor: [12, 12], popupAnchor: [0, -12] }),
       });
       m.on('add', () => m.getElement()?.style.setProperty('--c', days[n - 1].color));
-      m.bindPopup(`<strong>${escape(p.name)}</strong><p>${categories[p.type]}</p><div class="place-actions">${placeLink(id)}${directionLink(id, '導航')}</div>`);
+      m.bindPopup(`<strong>${escape(p.name)}</strong><p>${escape(p.mapLabel || categories[p.type])}</p><div class="place-actions">${placeLink(id)}${directionLink(id, '導航')}</div>`);
       m.addTo(markers);
       markerById.set(id, m);
     }
     if (list) {
       document.querySelector('#map-count').textContent = '· ' + ids.length;
       list.innerHTML = ids.map(id =>
-        `<div class="map-item"><button type="button" data-map-place="${id}">${escape(places[id].name)}</button><small>${categories[places[id].type]}</small></div>`).join('')
+        `<div class="map-item"><button type="button" data-map-place="${id}">${escape(places[id].name + (places[id].mapLabel ? '（車站示意）' : ''))}</button><small>${categories[places[id].type]}</small></div>`).join('')
         || '<p class="subtext">呢日暫時冇此類地點。</p>';
     }
   }

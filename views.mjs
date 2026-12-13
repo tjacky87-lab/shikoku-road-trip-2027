@@ -23,7 +23,7 @@ export function home(photos, current) {
           <div class="eyebrow">${tick} 日本・四國 &nbsp; / &nbsp; JANUARY 2027</div>
           <h1 id="home-title"><span>Shikoku</span><span class="hero-line">Road Trip</span></h1>
           <p class="hero-zh">四國自駕之旅</p>
-          <p class="hero-desc">喺大阪食過晚飯，去淡路島嘅私人別墅過第一晚。再去鳴門睇漩渦、仁淀川划艇，經小豆島同姬路返香港。</p>
+          <p class="hero-desc">喺大阪食過晚飯，經淡路島去鳴門住兩晚。睇完漩渦，去三好飛滑翔傘、喺仁淀川划艇，經小豆島同姬路返香港。</p>
           <div class="hero-actions">
             <a class="button" href="#day${current ? '/' + current : ''}">${icon('calendar')} ${current ? '查看今日行程' : '探索每日行程'}</a>
             <a class="button ghost" href="#plan">${icon('people')} 一齊計劃</a>
@@ -68,7 +68,7 @@ export function itinerary(dayNumber, current, photos, routes) {
   const legs = routes.filter(r => r.day === dayNumber);
   const legList = legs.flatMap(r => r.legs.map((leg, i) => {
     const [first, next] = r.ids.slice(i, i + 2);
-    return `<li>${escape(places[first].name)} → ${escape(places[next].name)}<br><strong>${leg.km} km・約 ${leg.minute} 分鐘</strong></li>`;
+    return `<li>${escape(places[first].mapLabel || places[first].name)} → ${escape(places[next].mapLabel || places[next].name)}<br><strong>${leg.km} km・約 ${leg.minute} 分鐘</strong></li>`;
   })).join('');
   return `<div class="wrap page-body">
     ${heading('DAILY ITINERARY', '每日行程', '日本行程用當地時間，香港起飛及抵港用香港時間。用「一齊計劃」分享住宿同餐廳。')}
@@ -93,7 +93,7 @@ export function itinerary(dayNumber, current, photos, routes) {
           </div>
         </li>`).join('')}</ol>
       <aside class="aside">
-        <div><h3>${icon('car')} ${routeSummary(routes,dayNumber)}</h3><p>只計下列已知路段，未包括待定餐廳、住宿同其他繞路。</p></div>
+        <div><h3>${icon('car')} ${routeSummary(routes,dayNumber)}</h3><p>只計下列已知路段，未包括待定餐廳、住宿同其他繞路。${day.route.includes('narutoHome')?'鳴門住宿以 JR 鳴門站估算，實際車程視乎民宿位置。':''}</p></div>
         ${legList ? '<details><summary>分段行車估算</summary><ul class="source-list leg-list">' + legList + '</ul><p>OSRM／OpenStreetMap 12 月 12–13 日估算。不含實時交通、封路同泊車。</p></details>' : ''}
         <div><h3>${icon('bed')} <span data-overnight="${dayNumber}">${escape(overnight(dayNumber))}</span></h3></div>
         <hr><div><h3>${icon('cloud')} 天氣後備</h3><p>${day.backup}</p></div>
@@ -106,7 +106,7 @@ export const directoryTabs = { food: '美食', stays: '酒店及溫泉', activit
 const directoryTypes = { food: 'food', stays: 'stay', activities: 'activity' };
 const directoryIntro = {
   food: '大阪晚餐、海膽火鍋、高知美食，大家可以逐日加心水餐廳。下方推薦只供參考。',
-  stays: '第一晚已確認 AMI awaji。其餘五晚等大家一齊揀，第四晚想要私人溫泉同一泊兩食。',
+  stays: '1 月 10 日入住鳴門 Airbnb 獨立屋，連住兩晚，12 日退房。其餘四晚等大家一齊揀，第四晚想要私人溫泉同一泊兩食。',
   activities: '出發前核對冬季營運、集合點及風浪。未取得可用名額的活動保留待確認標示。',
 };
 
@@ -151,7 +151,7 @@ export function placeDetails(id, photos, saved) {
       <p>${escape(p.description)}</p>
       <dl class="details">${Object.entries(details).filter(([key]) => p[key]).map(([key, label]) => '<div><dt>' + label + '</dt><dd>' + escape(p[key]) + '</dd></div>').join('')}</dl>
       <div class="place-actions">${directionLink(id)}${favoriteButton(id, saved)}</div>
-      ${p.official ? '<p class="subtext photo-credit">資料核對 ' + (p.checked || trip.checked) + '</p><ul class="source-list">' + sourceLinks([['官方資料', p.official], ...(p.links ?? [])]) + '</ul>' : '<p class="subtext photo-credit">詳細資料待核對。</p>'}
+      ${p.official ? '<p class="subtext photo-credit">資料核對 ' + (p.checked || trip.checked) + '</p><ul class="source-list">' + sourceLinks([[p.type === 'stay' ? '查看 Airbnb 房源' : '官方資料', p.official], ...(p.links ?? [])]) + '</ul>' : '<p class="subtext photo-credit">詳細資料待核對。</p>'}
     </div>`;
 }
 
@@ -178,7 +178,7 @@ export function transportView(routes) {
     <section class="data-panel">
       <h2>每日駕駛距離</h2><div class="table-scroll"><table><thead><tr><th scope="col">日期</th><th scope="col">陸路參考</th></tr></thead>
       <tbody>${days.map((d, i) => `<tr><th scope="row"><a href="#day/${i + 1}">Day ${i + 1} · ${dateShort(d.date)}</a></th><td>${routeSummary(routes,i+1)}</td></tr>`).join('')}</tbody></table></div>
-      <p class="subtext">只計已知路段。未包括待定住宿、餐廳、渡輪同臨時繞路。撳日期睇每段車程。第三日等滑翔傘集合地點確認再計。</p>
+      <p class="subtext">只計已知路段。未包括待定住宿、餐廳、渡輪同臨時繞路。撳日期睇每段車程。首三日以 JR 鳴門站代作住宿區參考。第三日只計到觀潮碼頭，滑翔傘集合地點待確認。</p>
     </section>
   </div>`;
 }

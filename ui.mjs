@@ -42,7 +42,7 @@ export function directionLink(id, label = 'Google Maps 導航') {
   const place = places[id];
   const destination = place.nav ?? place.ja + (place.address ? ' ' + place.address : '');
   if (id === 'paraglide') return '';
-  return ext(label, mapsDirections(destination), 'button ghost');
+  return ext(place.mapLabel ? '導航至鳴門站（非民宿）' : label, mapsDirections(destination), 'button ghost');
 }
 
 export function photo(photos, id, alt, options = {}) {

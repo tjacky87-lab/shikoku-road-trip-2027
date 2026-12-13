@@ -8,7 +8,7 @@ const prefix='shikoku.ideas.v1.';
 const read=k=>{try{return localStorage.getItem(prefix+k)}catch{return null}};
 const write=(k,v)=>{try{localStorage.setItem(prefix+k,v);return true}catch{return false}};
 const dayName=n=>'Day '+n+' · '+days[n-1].date.slice(5).replace('-','/');
-const allowed=(day,type)=>type!=='stay'||(day>=2&&day<=6);
+const allowed=(day,type)=>type!=='stay'||(day>=1&&day<days.length&&!days[day-1].stayId);
 const options=(dict,chosen)=>Object.entries(dict).map(([k,v])=>'<option value="'+k+'" '+(k==chosen?'selected':'')+'>'+v+'</option>').join('');
 const entries=new Map();
 let channel,room,online=0,network,loading=false,shared=false,notify,storeOK=true;
@@ -64,7 +64,7 @@ export function overnight(day){
 function card({entry:x,id,dirty}){
   const dest=mapsDirections(x.name+' '+(x.address||'日本'));
   return `<article class="idea-item">
-    <div class="idea-label">${icon(x.type==='stay'?'bed':x.type==='food'?'food':'pin')} ${types[x.type]} <span class="badge ${x.status}">${statuses[x.status]}</span>
+    <div class="idea-label">${icon(x.type==='stay'?'bed':x.type==='food'?'food':'pin')} ${types[x.type]} <span class="badge ${x.status}">${x.type==='stay' && days[x.day-1].stayId?'舊提議':statuses[x.status]}</span>
     ${dirty&&shared?'<small>待傳送</small>':''}</div>
     <h3>${escape(x.name)}</h3>
     <p>${[x.time,x.cost,x.address].filter(Boolean).map(escape).join(' · ')}</p>
@@ -77,9 +77,10 @@ function card({entry:x,id,dirty}){
 }
 function list(day,type){
   const selected=ordered().filter(({entry:x})=>x.day===day && (!type||type===x.type));
-  const booked=day===1&&(!type||type==='stay');
+  const stayId=days[day-1].stayId;
+  const booked=stayId&&(!type||type==='stay');
   const empty=type==='stay'?'住宿待填':type==='food'?'餐廳待填':day===4?'想搵有私人溫泉、包晚餐同早餐嘅旅館。':'未有建議，搵到合心水嘅地方就加落嚟。';
-  return (booked?'<div class="ami-row">'+icon('bed')+' <button class="text-button" data-place="ami">AMI awaji</button> <span class="badge confirmed">住宿已確認</span></div>':'')+
+  return (booked?`<div class="stay-row">${icon('bed')} <button class="text-button" data-place="${stayId}">${escape(places[stayId].name)}</button> <span class="badge confirmed">${days[day-2]?.stayId===stayId?'續住':'入住'}</span> ${ext('Airbnb 房源',places[stayId].official)}</div>`:'')+
     (selected.map(card).join('')||(!booked?'<p class="idea-empty">'+empty+'</p>':''));
 }
 const addButton=(day,type,label)=>'<button class="button ghost" type="button" data-add="'+type+'" data-day="'+day+'">＋ '+label+'</button>';
@@ -146,7 +147,7 @@ function editor(day,type,row,seed) {
   const checkDay=()=>{
     const disabled=!allowed(+form.elements.day.value,'stay');
     form.elements.type.querySelector('[value=stay]').disabled=disabled;
-    if(disabled && form.elements.type.value==='stay') {form.elements.type.value='';error.textContent='第一晚已確認，最後一日返港。請揀其他日期或類別。'}
+    if(disabled && form.elements.type.value==='stay') {form.elements.type.value='';error.textContent='首兩晚已選定，最後一日返港。請揀其他日期或類別。'}
     else error.textContent='';
   };
   form.elements.day.onchange=checkDay;
