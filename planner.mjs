@@ -87,7 +87,7 @@ export const groupVersion=id=>entries.get(id)?.event.id;
 
 export function overnight(day){
   const names=ordered().filter(r=>r.entry.day===day && r.entry.type==='stay' && r.entry.status==='confirmed').map(r=>r.entry.name);
-  return days[day-1].overnight || names.join(' ／ ') || '住宿待填';
+  return days[day-1].overnight || names.join(' ／ ') || (days[day-1].stayPlan ? days[day-1].stayPlan+'（房源待揀）' : '住宿待填');
 }
 function card({entry:x,id,dirty}){
   const dest=mapsDirections(x.name+' '+(x.address||'日本'));
@@ -107,8 +107,9 @@ function list(day,type,preview=false){
   const selected=ordered().filter(({entry:x})=>x.day===day && (!type||type===x.type));
   const stayId=days[day-1].stayId;
   const booked=stayId&&(!type||type==='stay');
-  const empty=type==='stay'?'住宿待填':type==='food'?'餐廳待填':day===4?'想搵有私人溫泉、包晚餐同早餐嘅旅館。':'未有建議，搵到合心水嘅地方就加落嚟。';
-  return (booked?`<div class="stay-row">${icon('bed')} <button class="text-button" data-place="${stayId}">${escape(places[stayId].name)}</button> <span class="badge confirmed">${days[day-2]?.stayId===stayId?'續住':'入住'}</span> ${ext('Airbnb 房源',places[stayId].official)}</div>`:'')+
+  const pendingDate=booked && places[stayId].status==='pending';
+  const empty=type==='stay'?'住宿待填':type==='food'?'餐廳待填':days[day-1].stayPlan?'一齊揀'+escape(days[day-1].stayPlan)+'，記得睇三人床位同泊車安排。':'未有建議，搵到合心水嘅地方就加落嚟。';
+  return (booked?`<div class="stay-row">${icon('bed')} <button class="text-button" data-place="${stayId}">${escape(places[stayId].name)}</button> <span class="badge ${pendingDate?'pending':'confirmed'}">${pendingDate?'改期待確認':days[day-2]?.stayId===stayId?'續住':'入住'}</span> ${ext(places[stayId].linkLabel || 'Airbnb 房源',places[stayId].official)}</div>`:'')+
     (selected.map(row=>preview?`<div class="day-choice"><span class="badge">${row.entry.type==='stay' && stayId?'舊提議':statuses[row.entry.status]}</span> <strong>${escape(row.entry.name)}</strong> ${escape(row.entry.time)} ${ext('導航',mapsDirections(row.entry.name+' '+(row.entry.address||'日本')))}</div>`:card(row)).join('')||(!booked?'<p class="idea-empty">'+empty+'</p>':''));
 }
 const addButton=(day,type,label)=>'<button class="button ghost" type="button" data-add="'+type+'" data-day="'+day+'">＋ '+label+'</button>';
@@ -145,12 +146,12 @@ function guideRows(type) {
     const dates=days.slice(i,end+1).map((_,j)=>date(i+j)+' 日'+(j===0?'入住':j===nights?'退房':'續住')).join('，');
     return [`<div class="stay-feature" data-stay="${id}"><div><div class="eyebrow">${date(i)} – ${date(end)} JAN · ${nights} 晚</div><h2>${escape(stay.name)}</h2>
       <p>${dates}。${escape(stay.staySummary)}</p></div>
-      <div class="idea-actions"><button class="button" data-place="${id}">查看住宿</button>${ext('Airbnb 房源',stay.official,'button ghost')}</div></div>`];
+      <div class="idea-actions"><button class="button" data-place="${id}">查看住宿</button>${ext(stay.linkLabel || 'Airbnb 房源',stay.official,'button ghost')}</div></div>`];
   });
   return `<section class="picks">
     ${stays.join('')}
     ${chosen.map(summary).join('')}
-    ${remaining.length?'<div class="open-nights"><strong>待揀住宿 · '+remaining.length+' 晚</strong>'+remaining.map(n=>'<a class="chip" href="#plan/'+n+'">'+dayName(n)+' ↗</a>').join('')+'</div>':''}
+    ${remaining.length?'<div class="open-nights"><strong>待揀住宿 · '+remaining.length+' 晚</strong>'+remaining.map(n=>'<a class="chip" href="#plan/'+n+'">'+dayName(n)+' · '+escape(days[n-1].stayPlan || '住宿')+' ↗</a>').join('')+'</div>':''}
   </section>`;
 }
 export function directoryPanel(type) {

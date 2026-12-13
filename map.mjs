@@ -56,8 +56,7 @@ export function mountMap(element, selected, coastline, routes, compact = false) 
     const tracks = routes.filter(r => r.day === n);
     for (const r of tracks) {
       Leaflet.polyline(r.shape.map(([lng, lat]) => [lat, lng]), {
-        color: day.color, weight: compact ? 2.5 : 3.4, opacity: n === 3 ? 0.68 : 0.9, interactive: false,
-        dashArray: n === 3 ? '5 5' : null,
+        color: day.color, weight: compact ? 2.5 : 3.4, opacity: 0.9, interactive: false,
       }).addTo(map);
     }
     const hasLeg = (a, b) => tracks.some(track => track.ids.some((id, i) => id === a && track.ids[i + 1] === b));
@@ -77,7 +76,7 @@ export function mountMap(element, selected, coastline, routes, compact = false) 
     markers.clearLayers();
     markerById.clear();
     const list = document.querySelector('#map-list');
-    const ids = compact ? ['kix', 'narutoHome', 'ninja', 'naruto', 'godValley', 'kayak', 'dogo', 'aquarium', 'angel', 'himeji']
+    const ids = compact ? ['kix', 'narutoHome', 'ninja', 'naruto', 'aquarium', 'miyu', 'kayak', 'godValley', 'paraglide', 'tahi', 'angel', 'himeji']
       : [...pointDays.keys()].filter(id => category === 'all' || places[id].type === category);
     for (const id of ids) {
       const p = places[id];

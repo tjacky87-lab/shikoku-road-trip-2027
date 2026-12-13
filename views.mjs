@@ -13,7 +13,7 @@ const sectionTitle = (eyebrow, title, control = '') => '<div class="section-titl
 export function home(photos, current) {
   const highlights = [
     { day: 3, image: 'naruto', title: '鳴門漩渦', tag: '德島・鳴門', text: '趁大潮出海，睇兩股海流喺橋下相遇。' },
-    { day: 4, image: 'niyodo', title: '仁淀藍與私人溫泉', tag: '高知・愛媛', text: '朝早划透明獨木舟，夜晚享受一泊兩食。' },
+    { day: 4, image: 'niyodo', title: '由道後溫泉到仁淀川', tag: '愛媛・高知', text: '朝早浸溫泉，午後乘透明獨木舟睇仁淀藍。' },
     { day: 6, image: 'angel', title: '小豆島天使之路', tag: '香川・瀨戶內', text: '趁退潮行沙洲，再坐船去姬路。' },
   ];
   return `
@@ -23,7 +23,7 @@ export function home(photos, current) {
           <div class="eyebrow">${tick} 日本・四國 &nbsp; / &nbsp; JANUARY 2027</div>
           <h1 id="home-title"><span>Shikoku</span><span class="hero-line">Road Trip</span></h1>
           <p class="hero-zh">四國自駕之旅</p>
-          <p class="hero-desc">喺大阪食過晚飯，經淡路島去鳴門住兩晚。睇完漩渦，去三好飛滑翔傘、住仁淀川畔小木屋，再喺河上划艇，經小豆島同姬路返香港。</p>
+          <p class="hero-desc">喺大阪食過晚飯，經淡路島去鳴門住兩晚。睇漩渦、遊水族館，再到道後浸溫泉。划過仁淀川，去三好飛滑翔傘，經高松、小豆島同姬路返香港。</p>
           <div class="hero-actions">
             <a class="button" href="#day${current ? '/' + current : ''}">${icon('calendar')} ${current ? '查看今日行程' : '探索每日行程'}</a>
             <a class="button ghost" href="#plan">${icon('people')} 一齊計劃</a>
@@ -93,7 +93,7 @@ export function itinerary(dayNumber, current, photos, routes) {
           </div>
         </li>`).join('')}</ol>
       <aside class="aside">
-        <div><h3>${icon('car')} ${routeSummary(routes,dayNumber)}</h3><p>只計下列已知路段，未包括待定餐廳、住宿同其他繞路。${day.route.includes('narutoHome')?'鳴門住宿以 JR 鳴門站估算，實際車程視乎民宿位置。':''}</p></div>
+        <div><h3>${icon('car')} ${routeSummary(routes,dayNumber)}</h3><p>${legList?'只計下列已知路段，未包括待定餐廳、住宿同其他繞路。':'滑翔傘集合點同高松房源待確認，暫未計車程。'}${day.route.includes('narutoHome')?'鳴門住宿以 JR 鳴門站估算，實際車程視乎民宿位置。':''}</p></div>
         ${legList ? '<details><summary>分段行車估算</summary><ul class="source-list leg-list">' + legList + '</ul><p>OSRM／OpenStreetMap 12 月 12–13 日估算。不含實時交通、封路同泊車。</p></details>' : ''}
         <div><h3>${icon('bed')} <span data-overnight="${dayNumber}">${escape(overnight(dayNumber))}</span></h3></div>
         <hr><div><h3>${icon('cloud')} 天氣後備</h3><p>${day.backup}</p></div>
@@ -106,7 +106,7 @@ export const directoryTabs = { food: '美食', stays: '酒店及溫泉', activit
 const directoryTypes = { food: 'food', stays: 'stay', activities: 'activity' };
 const directoryIntro = {
   food: '睇餐廳特色、位置同預約資料。見到啱食嘅，可以直接加入同行提議。',
-  stays: '睇已選住宿同仲未決定嘅日子。第四晚想搵私人溫泉、一泊兩食。',
+  stays: '鳴門連住兩晚，再到道後、高知、高松同姬路各住一晚。訂房狀態請以私人訂單為準。',
   activities: '出發前核對冬季營運、集合點及風浪。未取得可用名額的活動保留待確認標示。',
 };
 
@@ -152,7 +152,7 @@ export function placeDetails(id, photos, saved) {
       <p>${escape(p.description)}</p>
       <dl class="details">${Object.entries(details).filter(([key]) => p[key]).map(([key, label]) => '<div><dt>' + label + '</dt><dd>' + escape(p[key]) + '</dd></div>').join('')}</dl>
       <div class="place-actions">${directionLink(id)}${favoriteButton(id, saved)}</div>
-      ${p.official ? '<p class="subtext photo-credit">資料核對 ' + (p.checked || trip.checked) + '</p><ul class="source-list">' + sourceLinks([[p.type === 'stay' ? '查看 Airbnb 房源' : '官方資料', p.official], ...(p.links ?? [])]) + '</ul>' : '<p class="subtext photo-credit">詳細資料待核對。</p>'}
+      ${p.official ? '<p class="subtext photo-credit">資料核對 ' + (p.checked || trip.checked) + '</p><ul class="source-list">' + sourceLinks([[p.linkLabel || (p.type === 'stay' ? '查看 Airbnb 房源' : '官方資料'), p.official], ...(p.links ?? [])]) + '</ul>' : '<p class="subtext photo-credit">詳細資料待核對。</p>'}
     </div>`;
 }
 
@@ -179,7 +179,7 @@ export function transportView(routes) {
     <section class="data-panel">
       <h2>每日駕駛距離</h2><div class="table-scroll"><table><thead><tr><th scope="col">日期</th><th scope="col">陸路參考</th></tr></thead>
       <tbody>${days.map((d, i) => `<tr><th scope="row"><a href="#day/${i + 1}">Day ${i + 1} · ${dateShort(d.date)}</a></th><td>${routeSummary(routes,i+1)}</td></tr>`).join('')}</tbody></table></div>
-      <p class="subtext">只計已知路段。未包括待定住宿、餐廳、渡輪同臨時繞路。撳日期睇每段車程。首三日以 JR 鳴門站代作住宿區參考。第三日只計鳴門站至觀潮碼頭、高知市區至 GOD VALLEY 兩段，滑翔傘集合地點待確認。第四日由小木屋出發。</p>
+      <p class="subtext">只計已知路段。未包括待定住宿、餐廳、渡輪同臨時繞路。撳日期睇每段車程。首三日以 JR 鳴門站代作住宿區參考。第三日由水族館駛到道後御湯，溫泉街步行。第四日經仁淀川去高知市，再到小木屋。第五日滑翔傘集合地點待確認。</p>
     </section>
   </div>`;
 }

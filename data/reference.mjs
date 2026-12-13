@@ -25,7 +25,9 @@ export const emergency = [
 
 export const keySources = [
   ['鳴門 Airbnb 獨立屋｜1 月 10–12 日', places.narutoHome.official],
-  ['GOD VALLEY 小木屋｜1 月 12–13 日', places.godValley.official],
+  ['道後御湯｜1 月 12–13 日', places.miyu.official],
+  ['道後御湯入住及泊車', places.miyu.links[0][1]],
+  ['高知 GOD VALLEY 小木屋｜1 月 13–14 日', places.godValley.official],
   ['GOD VALLEY 旅宿官網', places.godValley.links[0][1]],
   ['二次元之森｜火影忍者忍里', 'https://nijigennomori.com/naruto_shinobizato/'],
   ['大塚國際美術館開館日曆', 'https://o-museum.or.jp/pages/30/'],
@@ -33,7 +35,8 @@ export const keySources = [
   ['Wonder Naruto 購票及檢查停航公告', 'https://www.uzusio.com/yoyaku/?targetDate=2027-01-12'],
   ['滑翔傘｜にし阿波觀光圈', 'https://nishi-awa.jp/reserve/4003/'],
 
-  ['透明獨木舟｜官方預約', 'https://reserve.niyodo.jp/guest/activities/1'],
+  ['透明獨木舟｜官方預約', places.kayak.official],
+  ['透明獨木舟｜秋冬行程示例', places.kayak.links[0][1]],
 
   ['四國水族館日曆', 'https://shikoku-aquarium.jp/schedule/'],
   ['高松至土庄汽車渡輪', 'https://www.shikokuferry.com/route2'],
