@@ -1,3 +1,4 @@
+import { drive } from './drive.mjs';
 import {budgetView, initBudget} from './budget.mjs';
 import { planner, initPlanner } from './planner.mjs';
 import { trip, days, checklist, packing, expenses } from './data/trip.mjs';
@@ -13,7 +14,7 @@ const toast = document.querySelector('#toast');
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 const storageKey = 'shikoku-trip-2027.v1';
 const nav = [
-  ['home', '首頁', 'home'], ['day', '每日行程', 'calendar'], ['map', '地圖', 'map'],
+  ['home', '首頁', 'home'], ['day', '每日行程', 'calendar'], ['drive', '自駕', 'car'], ['map', '地圖', 'map'],
   ['plan', '一齊計劃', 'people'], ['explore', '食・住・玩', 'food'], ['transport', '交通', 'car'], ['budget', '旅費', 'wallet'], ['tools', '工具', 'bag'],
 ];
 const blanks = () => expenses.map(() => ({ amount: '', currency: 'JPY', status: 'estimate' }));
@@ -82,8 +83,11 @@ function updateTheme() {
 function navLinks(mobile) {
   const items = mobile ? nav.filter(([key]) => !['explore', 'transport'].includes(key)) : nav;
   return items.map(([key, name, glyph]) => {
+    const pageDay = dayNumber(location.hash.split('/')[1]);
+    const href = key==='drive' && pageDay && ['day','map','drive'].includes(view) ? 'drive/'+pageDay : key;
+    const label = mobile ? ({day:'行程',plan:'計劃'}[key] || name) : name;
     const active = view === key || (mobile && ((key === 'tools' && ['transport', 'credits'].includes(view)) || (key==='plan' && view==='explore')));
-    return `<a href="#${key}" ${active ? 'aria-current="page"' : ''}>${mobile ? icon(glyph) : ''}<span>${name}</span></a>`;
+    return `<a href="#${href}" ${active ? 'aria-current="page"' : ''}>${mobile ? icon(glyph) : ''}<span>${label}</span></a>`;
   }).join('');
 }
 
@@ -101,6 +105,7 @@ function render(scroll = false) {
   const views = {
     home: () => home(photos, today),
     day: () => itinerary(selected || today || 1, today, photos, routes),
+    drive: () => drive(selected || today || 1,today,routes),
     map: () => mapView(selected),
     explore: () => directory(Object.hasOwn(directoryTabs, tab) ? tab : 'food', photos, state.saved),
     plan: () => planner(selected),
@@ -267,7 +272,7 @@ if ('serviceWorker' in navigator) {
   let controlled=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(!controlled){controlled=true;return}
-    if(!document.querySelector('dialog[open],form') && ['home','day','explore','transport','map'].includes(view)){
+    if(!document.querySelector('dialog[open],form') && ['home','day','explore','transport','map','drive'].includes(view)){
       location.reload();
     }else{
       const update=document.createElement('button');

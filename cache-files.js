@@ -1,4 +1,4 @@
-self.TRIP_REVISION = "8a6e8b82227b266c";
+self.TRIP_REVISION = "9b97806eb3bb1714";
 self.TRIP_FILES = [
   "./app.mjs",
   "./assets/angel.webp",
@@ -34,10 +34,12 @@ self.TRIP_FILES = [
   "./budget.mjs",
   "./data/japan.json",
   "./data/photos.json",
+  "./data/parking.mjs",
   "./data/places.mjs",
   "./data/reference.mjs",
   "./data/routes.json",
   "./data/trip.mjs",
+  "./drive.mjs",
   "./index.html",
   "./ledger.mjs",
   "./logic.mjs",

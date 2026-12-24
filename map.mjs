@@ -12,6 +12,7 @@ export function mapView(selected) {
   return `<div class="wrap page-body">
     ${heading('ROUTE MAP', '互動路線地圖', '揀日期或地點類別，再撳地圖標記或列表查看詳情。地圖提供離線路線參考。同行提議可喺「一齊計劃」用店名或地址導航。')}
     <nav class="chip-row" aria-label="地圖日期篩選">
+      <a class="chip" href="#drive${selected ? '/'+selected : ''}">自駕及泊車 ↗</a>
       <a class="chip" href="#map" ${!selected ? 'aria-current="true"' : ''}>全部日期</a>
       ${days.map((day, i) => `<a class="chip" href="#map/${i + 1}" ${selected === i + 1 ? 'aria-current="true"' : ''}><span class="dot" style="--c:${day.color}"></span>Day ${i + 1}</a>`).join('')}
     </nav>

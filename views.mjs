@@ -137,6 +137,7 @@ export function itinerary(dayNumber, current, photos, routes) {
         ${legList ? '<details><summary>分段行車估算</summary><ul class="source-list leg-list">' + legList + '</ul><p>OSRM／OpenStreetMap 12 月 12–24 日估算。不含實時交通、封路同泊車。</p></details>' : ''}
         <div><h3>${icon('bed')} <span data-overnight="${dayNumber}">${escape(overnight(dayNumber))}</span></h3></div>
         <hr><div><h3>${icon('cloud')} 天氣後備</h3><p>${day.backup}</p></div>
+        <a class="button" href="#drive/${dayNumber}">${icon('car')} 自駕路程及泊車</a>
         <a class="button ghost" href="#map/${dayNumber}">${icon('map')} 查看當日地圖</a>
       </aside>
     </div></div>`;
@@ -207,6 +208,7 @@ export function transportView(routes) {
       <div class="place-actions">${directionLink(id)} ${ext('官方班次及票價', p.official, 'button ghost')}${ext('預約車位', p.links[0][1], 'button ghost')}</div></section>`;
   }).join('');
   return `<div class="wrap page-body">
+    <a class="button ghost" style="margin-top:1rem" href="#drive">${icon('car')} 分段車程及泊車</a>
     ${heading('GETTING AROUND', '交通安排', '田尻町門市取還車，機場接駁另計。實際班次、櫃位、車位及道路管制按當日資料。')}
     <div class="panels">${flights.map(f => `<section class="data-panel">
       <div class="eyebrow">${f.code} · ${f.date}</div>

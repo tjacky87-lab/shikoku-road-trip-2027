@@ -29,7 +29,7 @@ export const places = {
     name: 'あぶりや 鶴橋駅前店', ja: '国産牛焼肉食べ放題 あぶりや鶴橋駅前店', type: 'food', status: 'planned', checked: '2026-12-24',
     description: '大阪第一餐食國產牛燒肉放題。', duration: '約 2 小時',
     address: '大阪府大阪市天王寺区下味原町1-18 D-plus 鶴橋3F', coords: [34.665815,135.529536],
-    parking: '專用車位未確認，預留時間搵附近收費位及上樓。', reservation: '如趕唔切，先致電店方 +81 6-6779-1129。',
+    parking: '建議タイムズ鶴橋駅前第４，預留步行同上樓時間。', reservation: '如趕唔切，先致電店方 +81 6-6779-1129。',
     official: 'https://aburiya.1dining.co.jp/store/?id=757', links: [['店舖地圖','https://r.gnavi.co.jp/d860ytsd0000/']],
   },
   ritsurin: {
@@ -87,6 +87,7 @@ export const places = {
     links: [['旅宿官網・位置及設施','https://r.goope.jp/godvalley/about'],['いの町觀光指南','https://www.inofan.jp/spot/lodging/n452/']],
   },
   ninja: {
+    nav: '兵庫県立淡路島公園 E駐車場', parking: '首選免費 E 場，行約 10 分鐘入忍里。後備 F 場。',
     name: '火影忍者 · 二次元之森忍里', ja: 'ニジゲンノモリ NARUTO＆BORUTO 忍里', type: 'sight', status: 'pending', checked: '2026-12-13',
     description: '淡路島公園內嘅戶外忍者任務同解謎體驗。地圖標示園區附近，實際入口按園方指示。', coords: [34.577,135.002],
     hours: '官網常規 10:00–20:00，最後入場 18:00。1/11 特別安排出發前再查。',
@@ -180,6 +181,7 @@ export const places = {
     official: 'https://yama-roku.net/access',
   },
   kanka: {
+    nav: '寒霞渓ロープウェイ こううん駅 駐車場',
     name: '寒霞溪纜車', ja: '寒霞渓ロープウェイ こううん駅', type: 'activity', coords: [34.509, 134.299], photo: 'kanka',
     description: '從山麓紅雲亭站坐纜車睇奇岩及山海。去福田港前保留充足時間。',
     address: '香川県小豆郡小豆島町神懸通乙327-1', hours: '冬季 08:30–16:30，首班 08:36',
