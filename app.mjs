@@ -3,7 +3,7 @@ import { planner, initPlanner } from './planner.mjs';
 import { trip, days, checklist, packing, expenses } from './data/trip.mjs';
 import { places } from './data/places.mjs';
 import { countdown, japanDay } from './logic.mjs';
-import { home, itinerary, directory, directoryTabs, placeDetails, transportView, toolsView, toolTabs, favoritesPanel, credits } from './views.mjs';
+import { timeline, home, itinerary, directory, directoryTabs, placeDetails, transportView, toolsView, toolTabs, favoritesPanel, credits } from './views.mjs';
 import { mapView, mountMap } from './map.mjs';
 import { icon } from './ui.mjs';
 
@@ -237,6 +237,13 @@ dialog.addEventListener('click', event => {
 dialog.addEventListener('close', () => {
   if (focusAfterDialog?.isConnected) focusAfterDialog.focus();
 });
+document.addEventListener('notebook-change',()=>{
+  const list=main.querySelector('[data-timeline]');
+  if(list){
+    const html=timeline(Number(list.dataset.timeline));
+    if(list.innerHTML!==html) list.innerHTML=html;
+  }
+});
 window.addEventListener('hashchange', () => render(true));
 document.querySelector('.skip').addEventListener('click', event => {
   event.preventDefault();
@@ -256,6 +263,20 @@ window.addEventListener('appinstalled', () => {
 });
 
 if ('serviceWorker' in navigator) {
+  // Switch read-only pages to a newly installed bundle without discarding edits.
+  let controlled=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!controlled){controlled=true;return}
+    if(!document.querySelector('dialog[open],form') && ['home','day','explore','transport','map'].includes(view)){
+      location.reload();
+    }else{
+      const update=document.createElement('button');
+      update.className='button trip-update';
+      update.textContent='新版已備妥 · 儲存後撳此重載';
+      update.onclick=()=>location.reload();
+      document.body.append(update);
+    }
+  });
   navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(registration => {
     const observe = worker => worker?.addEventListener('statechange', () => {
       if (worker.state === 'redundant' && !registration.active) {

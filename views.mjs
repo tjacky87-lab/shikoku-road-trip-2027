@@ -1,4 +1,4 @@
-import { overnight, dayPanel, directoryPanel } from './planner.mjs';
+import { confirmedIdeas, ideaDirections, overnight, dayPanel, directoryPanel } from './planner.mjs';
 import { trip, days, statuses, checklist, packing, phrases } from './data/trip.mjs';
 import { categories, places } from './data/places.mjs';
 import { flights, transport, emergency, keySources } from './data/reference.mjs';
@@ -13,7 +13,7 @@ const sectionTitle = (eyebrow, title, control = '') => '<div class="section-titl
 export function home(photos, current) {
   const highlights = [
     { day: 3, image: 'naruto', title: '鳴門漩渦', tag: '德島・鳴門', text: '趁大潮出海，睇兩股海流喺橋下相遇。' },
-    { day: 4, image: 'niyodo', title: '由道後溫泉到仁淀川', tag: '愛媛・高知', text: '朝早浸溫泉，11:20 乘透明獨木舟睇仁淀藍。' },
+    { day: 4, image: 'niyodo', title: '由道後溫泉到仁淀川', tag: '愛媛・高知', text: '朝早浸溫泉，上午乘透明獨木舟睇仁淀藍。' },
     { day: 6, image: 'angel', title: '小豆島天使之路', tag: '香川・瀨戶內', text: '趁退潮行沙洲，再坐船去姬路。' },
   ];
   return `
@@ -63,6 +63,54 @@ export function home(photos, current) {
     </div></section>`;
 }
 
+const normalizeName = value => value.normalize('NFKC').replace(/[\s·・]/g,'').toLowerCase();
+function formatTime(value) {
+  return value.trim().replace(/(^|[–~至-]\s*)([01]?\d|2[0-3]):?([0-5]\d)(?=$|[\s–~至-])/g,
+    (_,sep,h,m)=>(sep?'–':'')+h.padStart(2,'0')+':'+m);
+}
+const clock = label => /^\d\d:\d\d/.test(label) ? Number(label.slice(0,5).replace(':','')) : null;
+function anchor([time,title,id]) {
+  return clock(time) ?? ({museum:1330,ninja:1600,naruto:900,aquarium:1200,paraglide:800,tahi:1600,kochiCity:1900}[id])
+    ?? (/晚飯後|住宿/.test(time)?2100:/晚上/.test(time)?1900:/用餐/.test(time)?1200:null);
+}
+export function timeline(dayNumber) {
+  const stops=days[dayNumber-1].stops.map(row=>row.slice());
+  for(const x of confirmedIdeas(dayNumber)){
+    const time=formatTime(x.time), hour=clock(time), name=normalizeName(x.name);
+    let index=stops.findIndex(([,title,id])=>{
+      const p=places[id];
+      return p && p.type!=='stay' && [p.name,p.ja,title,...(id==='paraglide'?['1000m滑翔']:[])].some(v=>normalizeName(v)===name);
+    });
+    if(index>=0 && stops[index][5])index=-1;
+    if(index<0 && x.type==='food'){
+      index=stops.findIndex(([,title,id,status,,existing])=>!existing && (
+        (title==='海膽火鍋' && /海膽|うに|ウニ/.test(x.name)) ||
+        (hour>=1700 || /晚餐|晚飯/.test(time)) && ((status==='pending' && title.includes('晚餐')) || id==='kochiCity') ||
+        (hour>=1100 && hour<1500 || /午餐/.test(time)) && id==='islandlunch'));
+    }
+    if(index>=0){
+      const [original,title,id,,priority]=stops[index];
+      const flight=id==='paraglide' && time.includes('–');
+      const label=flight?'VAN Sky Sports · 1,000 米雙人滑翔傘（同行時段 '+time+'）':id==='paraglide'?'VAN Sky Sports · 1,000 米雙人滑翔傘':id==='aburiya'||id==='kayak'?title:x.name;
+      stops[index]=[flight?'集合待通知':time||original,label,id==='kochiCity'||(id==='islandlunch' && name!==normalizeName(places[id].name))?null:id,'planned',priority,x];
+    }else{
+      const before=hour===null?-1:stops.findIndex(row=>anchor(row)!==null && anchor(row)>hour);
+      const pos=before>=0?before:stops.findIndex(row=>row[2]===days[dayNumber-1].stayId && row[3]==='chosen');
+      stops.splice(pos<0?stops.length:pos,0,[time||'時間待定',x.name,null,'planned','',x]);
+    }
+  }
+  return stops.map(([time,title,id,status,priority,idea]) => `
+    <li class="stop">
+      <span class="stop-time">${escape(time)}</span>
+      <div class="stop-card">
+        <h3>${escape(title)}</h3>
+        ${status?badge(status):''} ${priority?'<span class="badge">'+escape(priority)+'</span>':''}
+        ${id?'<p>'+placeLink(id,'地點及實用資料')+'</p>':''}
+        ${idea?'<p class="stop-links">'+(id?directionLink(id,'導航'):ext('導航',ideaDirections(idea)))+' · <a href="#plan/'+dayNumber+'">同行提議 ↗</a></p>':''}
+      </div>
+    </li>`).join('');
+}
+
 export function itinerary(dayNumber, current, photos, routes) {
   const day = days[dayNumber - 1];
   const legs = routes.filter(r => r.day === dayNumber);
@@ -83,17 +131,9 @@ export function itinerary(dayNumber, current, photos, routes) {
     </section>
     ${dayPanel(dayNumber)}
     <div class="itinerary-grid">
-      <ol class="timeline" aria-label="行程時間軸">${day.stops.map(([time, title, id, status, priority]) => `
-        <li class="stop">
-          <span class="stop-time">${time}</span>
-          <div class="stop-card">
-            <h3>${title}</h3>
-            ${status ? badge(status) : ''} ${priority ? '<span class="badge">' + priority + '</span>' : ''}
-            ${id ? '<p>' + placeLink(id, '地點及實用資料') + '</p>' : ''}
-          </div>
-        </li>`).join('')}</ol>
+      <ol class="timeline" aria-label="行程時間軸" data-timeline="${dayNumber}">${timeline(dayNumber)}</ol>
       <aside class="aside">
-        <div><h3>${icon('car')} ${routeSummary(routes,dayNumber)}</h3><p>${legList?'只計下列已知路段，未包括待定餐廳、住宿同其他繞路。':'暫未計車程。'}${day.route.includes('narutoHome')?'鳴門住宿以 JR 鳴門站估算，實際車程視乎民宿位置。':day.route.includes('ritsurin')?'高松以 JR 栗林公園北口站作參考，請按訂單前往住宿。':''}</p></div>
+        <div><h3>${icon('car')} ${routeSummary(routes,dayNumber)}</h3><p>${legList?'只計下列自駕路段，未包括機場接駁、待定地點同繞路。':'暫未計車程。'}${day.route.includes('narutoHome')?'鳴門住宿以 JR 鳴門站估算，實際車程視乎民宿位置。':day.route.includes('ritsurin')?'高松以 JR 栗林公園北口站作參考，請按訂單前往住宿。':''}</p></div>
         ${legList ? '<details><summary>分段行車估算</summary><ul class="source-list leg-list">' + legList + '</ul><p>OSRM／OpenStreetMap 12 月 12–24 日估算。不含實時交通、封路同泊車。</p></details>' : ''}
         <div><h3>${icon('bed')} <span data-overnight="${dayNumber}">${escape(overnight(dayNumber))}</span></h3></div>
         <hr><div><h3>${icon('cloud')} 天氣後備</h3><p>${day.backup}</p></div>
@@ -152,7 +192,7 @@ export function placeDetails(id, photos, saved) {
       <p>${escape(p.description)}</p>
       <dl class="details">${Object.entries(details).filter(([key]) => p[key]).map(([key, label]) => '<div><dt>' + label + '</dt><dd>' + escape(p[key]) + '</dd></div>').join('')}</dl>
       <div class="place-actions">${directionLink(id)}${favoriteButton(id, saved)}</div>
-      ${p.official ? '<p class="subtext photo-credit">資料核對 ' + (p.checked || trip.checked) + '</p><ul class="source-list">' + sourceLinks([[p.linkLabel || (p.type === 'stay' ? '查看 Airbnb 房源' : '官方資料'), p.official], ...(p.links ?? [])]) + '</ul>' : '<p class="subtext photo-credit">詳細資料待核對。</p>'}
+      ${p.official ? '<p class="subtext photo-credit">資料核對 ' + (p.checked || trip.checked) + '</p><ul class="source-list">' + sourceLinks([[p.linkLabel || (p.type === 'stay' ? '查看 Airbnb 房源' : '官方資料'), p.official], ...(p.links ?? [])]) + '</ul>' : '<p class="subtext photo-credit">' + escape(p.source || '詳細資料待核對。') + '</p>'}
     </div>`;
 }
 
@@ -167,7 +207,7 @@ export function transportView(routes) {
       <div class="place-actions">${directionLink(id)} ${ext('官方班次及票價', p.official, 'button ghost')}${ext('預約車位', p.links[0][1], 'button ghost')}</div></section>`;
   }).join('');
   return `<div class="wrap page-body">
-    ${heading('GETTING AROUND', '交通安排', '關西機場取還車，連接兩段汽車渡輪。實際班次、櫃位、車位及道路管制按當日資料。')}
+    ${heading('GETTING AROUND', '交通安排', '田尻町門市取還車，機場接駁另計。實際班次、櫃位、車位及道路管制按當日資料。')}
     <div class="panels">${flights.map(f => `<section class="data-panel">
       <div class="eyebrow">${f.code} · ${f.date}</div>
       <div class="flight"><div><strong>${f.depart}</strong><p>${f.origin}</p></div>${icon('plane')}<div><strong>${f.arrive}</strong><p>${f.destination}</p></div></div>

@@ -89,7 +89,7 @@ export function overnight(day){
   const names=ordered().filter(r=>r.entry.day===day && r.entry.type==='stay' && r.entry.status==='confirmed').map(r=>r.entry.name);
   return days[day-1].overnight || names.join(' ／ ') || (days[day-1].stayPlan ? days[day-1].stayPlan+'（房源待揀）' : '住宿待填');
 }
-function ideaDirections(x){
+export function ideaDirections(x){
   // Use the venue's Japanese address for known translated entries without changing the shared notebook.
   const match=x.day===4 && x.name===places.kayak.name && x.address.includes('長谷') ? places.kayak
     : x.day===5 && x.name==='1000m滑翔' && x.address.includes('1035-2') ? places.paraglide : null;
@@ -109,12 +109,15 @@ function card({entry:x,id,dirty}){
     <button type="button" class="text-button" data-remove="${id}">移除</button></div>
   </article>`;
 }
+export function confirmedIdeas(day){
+  return ordered().map(row=>row.entry).filter(x=>x.day===day && x.status==='confirmed' && allowed(day,x.type));
+}
 function list(day,type,preview=false){
-  const selected=ordered().filter(({entry:x})=>x.day===day && (!type||type===x.type));
+  const selected=ordered().filter(({entry:x})=>x.day===day && (!type||type===x.type) && !(preview && x.status==='confirmed' && allowed(day,x.type)));
   const stayId=days[day-1].stayId;
   const booked=stayId&&(!type||type==='stay');
   const pendingDate=booked && places[stayId].status==='pending';
-  const empty=type==='stay'?'住宿待填':type==='food'?'餐廳待填':days[day-1].stayPlan?'一齊揀'+escape(days[day-1].stayPlan)+'，記得睇三人床位同泊車安排。':'未有建議，搵到合心水嘅地方就加落嚟。';
+  const empty=preview && confirmedIdeas(day).length?'已確認項目見下方時間軸。':type==='stay'?'住宿待填':type==='food'?'餐廳待填':days[day-1].stayPlan?'一齊揀'+escape(days[day-1].stayPlan)+'，記得睇三人床位同泊車安排。':'未有建議，搵到合心水嘅地方就加落嚟。';
   return (booked?`<div class="stay-row">${icon('bed')} <button class="text-button" data-place="${stayId}">${escape(places[stayId].name)}</button> <span class="badge ${pendingDate?'pending':'confirmed'}">${pendingDate?'改期待確認':days[day-2]?.stayId===stayId?'續住':'入住'}</span> ${ext(places[stayId].linkLabel || 'Airbnb 房源',places[stayId].official)}</div>`:'')+
     (selected.map(row=>preview?`<div class="day-choice"><span class="badge">${row.entry.type==='stay' && stayId?'舊提議':statuses[row.entry.status]}</span> <strong>${escape(row.entry.name)}</strong> ${escape(row.entry.time)} ${ext('導航',ideaDirections(row.entry))}</div>`:card(row)).join('')||(!booked?'<p class="idea-empty">'+empty+'</p>':''));
 }
@@ -166,7 +169,7 @@ export function directoryPanel(type) {
 
 export function planner(day) {
   return `<div class="wrap page-body">
-    ${heading('TRIP NOTEBOOK','一齊計劃','按日期加建議、揀心水。確認後會喺「食・住・玩」見到。')}
+    ${heading('TRIP NOTEBOOK','一齊計劃','按日期加建議、揀心水。標記「已確認」後會加入你嘅每日時間軸。協作成員同步後亦會見到，私人提議唔會自動公開。')}
     <section class="share-panel">
       <div class="idea-heading"><div><strong data-sync-state>${situation()}</strong>
       <p>${shared?'行程提議同同行帳簿共用同一條邀請連結。':'由一人開啟協作，再私訊同一條連結俾另外兩位。'}</p></div>

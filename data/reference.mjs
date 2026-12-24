@@ -6,8 +6,8 @@ export const flights = [
 ];
 
 export const transport = [
-  { title: '租車及還車', text: 'BYD SEALION 6 插電混能車，關西機場取還。1/10 18:00 取車、1/16 14:00 還車為目標。按租車單核對交收地點，問清楚雪胎、ETC 卡、免責、NOC、汽車渡輪許可及還車油量。', links: [
-    ['關西機場租車櫃位', 'https://www.kansai-airport.or.jp/en/access/from-airport/rental-car'],
+  { title: places.rental.name, text: [places.rental.description,places.rental.address,places.rental.hours,places.rental.reservation].join(' '), links: [
+    ['導航去田尻町門市', 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(places.rental.nav)],
 
   ] },
   { title: '高速公路、ETC 及雪地駕駛', text: '租車時確認 ETC 車載器及可租用的 ETC 卡；經明石海峽大橋及大鳴門橋。車費按車種、入口、出口及收費時段查詢。冬胎裝全車輪，按實際管制準備雪鏈，避免勉強走結冰山路。', links: [

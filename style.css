@@ -361,3 +361,5 @@ dialog::backdrop{background:#0c1914a8;backdrop-filter:blur(4px)}
 .book-switch{margin-bottom:14px}
 @media(max-width:680px){.ledger .budget-title .button{margin-top:17px}}
 @media(max-width:370px){.ledger .budget-title h1{font-size:1.82rem}.budget-title .button{padding-inline:.6rem}.ledger-bar .icon{display:none}}
+
+.stop-card,.stop-time{overflow-wrap:anywhere}.stop-links{font-size:.85rem}.trip-update{position:fixed;bottom:6rem;right:1rem;z-index:1100;max-width:90vw}
