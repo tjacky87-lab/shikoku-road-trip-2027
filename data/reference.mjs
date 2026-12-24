@@ -6,9 +6,9 @@ export const flights = [
 ];
 
 export const transport = [
-  { title: '租車及還車', text: '關西機場同店取還車。1/10 18:00 取車、1/16 14:00 還車為目標。查 Harrier 或 Noah 能否放三件行李，問清楚雪胎、ETC 卡、免責、NOC、汽車渡輪許可及還車油量。', links: [
+  { title: '租車及還車', text: 'BYD SEALION 6 插電混能車，關西機場取還。1/10 18:00 取車、1/16 14:00 還車為目標。按租車單核對交收地點，問清楚雪胎、ETC 卡、免責、NOC、汽車渡輪許可及還車油量。', links: [
     ['關西機場租車櫃位', 'https://www.kansai-airport.or.jp/en/access/from-airport/rental-car'],
-    ['Toyota 關西機場店', 'https://rent.toyota.co.jp/sp/shop/detail.aspx?eCode=400&rCode=65302'],
+
   ] },
   { title: '高速公路、ETC 及雪地駕駛', text: '租車時確認 ETC 車載器及可租用的 ETC 卡；經明石海峽大橋及大鳴門橋。車費按車種、入口、出口及收費時段查詢。冬胎裝全車輪，按實際管制準備雪鏈，避免勉強走結冰山路。', links: [
     ['NEXCO 西日本冬季道路', 'https://www.w-nexco.co.jp/safety_drive/snow/'],
@@ -24,6 +24,8 @@ export const emergency = [
 ];
 
 export const keySources = [
+  ['鶴橋燒肉 · あぶりや', places.aburiya.official],
+  ['高松 · 栗林のお宿', places.ritsurin.official],
   ['鳴門 Airbnb 獨立屋｜1 月 10–12 日', places.narutoHome.official],
   ['道後御湯｜1 月 12–13 日', places.miyu.official],
   ['道後御湯入住及泊車', places.miyu.links[0][1]],
@@ -33,7 +35,7 @@ export const keySources = [
   ['大塚國際美術館開館日曆', 'https://o-museum.or.jp/pages/30/'],
   ['鳴門市 2027 年 1 月潮汐', 'https://www.naruto-kankou.jp/uzu/?str_month=1&str_year=2027'],
   ['Wonder Naruto 購票及檢查停航公告', 'https://www.uzusio.com/yoyaku/?targetDate=2027-01-12'],
-  ['滑翔傘｜にし阿波觀光圈', 'https://nishi-awa.jp/reserve/4003/'],
+  ['滑翔傘｜VAN Sky Sports 集合資料', places.paraglide.official],
 
   ['透明獨木舟｜官方預約', places.kayak.official],
   ['透明獨木舟｜秋冬行程示例', places.kayak.links[0][1]],

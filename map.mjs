@@ -51,7 +51,7 @@ export function mountMap(element, selected, coastline, routes, compact = false) 
   const pointDays = new Map();
   for (const [day, n] of active) {
     for (const id of [...day.route, ...day.stops.map(s => s[2]).filter(Boolean), ...(day.extras ?? [])]) {
-      if (!pointDays.has(id)) pointDays.set(id, n);
+      if (places[id].coords && !pointDays.has(id)) pointDays.set(id, n);
     }
     const tracks = routes.filter(r => r.day === n);
     for (const r of tracks) {
@@ -76,7 +76,7 @@ export function mountMap(element, selected, coastline, routes, compact = false) 
     markers.clearLayers();
     markerById.clear();
     const list = document.querySelector('#map-list');
-    const ids = compact ? ['kix', 'narutoHome', 'ninja', 'naruto', 'aquarium', 'miyu', 'kayak', 'godValley', 'paraglide', 'tahi', 'angel', 'himeji']
+    const ids = compact ? ['kix', 'aburiya', 'narutoHome', 'ninja', 'naruto', 'aquarium', 'miyu', 'kayak', 'godValley', 'paraglide', 'tahi', 'ritsurin', 'angel', 'himeji']
       : [...pointDays.keys()].filter(id => category === 'all' || places[id].type === category);
     for (const id of ids) {
       const p = places[id];

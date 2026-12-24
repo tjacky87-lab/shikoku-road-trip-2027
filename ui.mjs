@@ -41,8 +41,8 @@ export function placeLink(id, label = '查看詳情') {
 export function directionLink(id, label = 'Google Maps 導航') {
   const place = places[id];
   const destination = place.nav ?? place.ja + (place.address ? ' ' + place.address : '');
-  if (id === 'paraglide') return '';
-  return ext(place.mapLabel ? '導航至鳴門站（非民宿）' : label, mapsDirections(destination), 'button ghost');
+  if (id === 'rental') return '';
+  return ext(id === 'ritsurin' ? '導航至栗林公園北口站（非民宿）' : place.mapLabel ? '導航至鳴門站（非民宿）' : label, mapsDirections(destination), 'button ghost');
 }
 
 export function photo(photos, id, alt, options = {}) {

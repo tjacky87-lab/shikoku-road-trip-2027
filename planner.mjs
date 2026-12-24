@@ -89,8 +89,14 @@ export function overnight(day){
   const names=ordered().filter(r=>r.entry.day===day && r.entry.type==='stay' && r.entry.status==='confirmed').map(r=>r.entry.name);
   return days[day-1].overnight || names.join(' ／ ') || (days[day-1].stayPlan ? days[day-1].stayPlan+'（房源待揀）' : '住宿待填');
 }
+function ideaDirections(x){
+  // Use the venue's Japanese address for known translated entries without changing the shared notebook.
+  const match=x.day===4 && x.name===places.kayak.name && x.address.includes('長谷') ? places.kayak
+    : x.day===5 && x.name==='1000m滑翔' && x.address.includes('1035-2') ? places.paraglide : null;
+  return mapsDirections(match ? match.ja+' '+match.address : x.name+' '+(x.address||'日本'));
+}
 function card({entry:x,id,dirty}){
-  const dest=mapsDirections(x.name+' '+(x.address||'日本'));
+  const dest=ideaDirections(x);
   return `<article class="idea-item">
     <div class="idea-label">${icon(x.type==='stay'?'bed':x.type==='food'?'food':'pin')} ${types[x.type]} <span class="badge ${x.status}">${x.type==='stay' && days[x.day-1].stayId?'舊提議':statuses[x.status]}</span>
     ${dirty&&shared?'<small>待傳送</small>':''}</div>
@@ -110,7 +116,7 @@ function list(day,type,preview=false){
   const pendingDate=booked && places[stayId].status==='pending';
   const empty=type==='stay'?'住宿待填':type==='food'?'餐廳待填':days[day-1].stayPlan?'一齊揀'+escape(days[day-1].stayPlan)+'，記得睇三人床位同泊車安排。':'未有建議，搵到合心水嘅地方就加落嚟。';
   return (booked?`<div class="stay-row">${icon('bed')} <button class="text-button" data-place="${stayId}">${escape(places[stayId].name)}</button> <span class="badge ${pendingDate?'pending':'confirmed'}">${pendingDate?'改期待確認':days[day-2]?.stayId===stayId?'續住':'入住'}</span> ${ext(places[stayId].linkLabel || 'Airbnb 房源',places[stayId].official)}</div>`:'')+
-    (selected.map(row=>preview?`<div class="day-choice"><span class="badge">${row.entry.type==='stay' && stayId?'舊提議':statuses[row.entry.status]}</span> <strong>${escape(row.entry.name)}</strong> ${escape(row.entry.time)} ${ext('導航',mapsDirections(row.entry.name+' '+(row.entry.address||'日本')))}</div>`:card(row)).join('')||(!booked?'<p class="idea-empty">'+empty+'</p>':''));
+    (selected.map(row=>preview?`<div class="day-choice"><span class="badge">${row.entry.type==='stay' && stayId?'舊提議':statuses[row.entry.status]}</span> <strong>${escape(row.entry.name)}</strong> ${escape(row.entry.time)} ${ext('導航',ideaDirections(row.entry))}</div>`:card(row)).join('')||(!booked?'<p class="idea-empty">'+empty+'</p>':''));
 }
 const addButton=(day,type,label)=>'<button class="button ghost" type="button" data-add="'+type+'" data-day="'+day+'">＋ '+label+'</button>';
 function group(day,type='',compact=false){
@@ -132,7 +138,7 @@ function guideRows(type) {
   const chosen=ordered().filter(({entry:x})=>x.type===type && x.status==='confirmed' && !(type==='stay' && days[x.day-1].stayId));
   const summary=({entry:x})=>`<div class="guide-line"><a href="#plan/${x.day}">${dayName(x.day)}</a><div><strong>${escape(x.name)}</strong>
     <small>${[x.time,x.cost,x.address].filter(Boolean).map(escape).join(' · ')}</small></div>
-    ${ext('導航',mapsDirections(x.name+' '+(x.address||'日本')))}</div>`;
+    ${ext('導航',ideaDirections(x))}</div>`;
   if(type!=='stay')return chosen.length?'<section class="picks"><h2>同行已選</h2>'+chosen.map(summary).join('')+'</section>':'';
   const remaining=days.slice(0,-1).map((d,i)=>i+1).filter(n=>!days[n-1].stayId&&!chosen.some(r=>r.entry.day===n));
   const stays=days.flatMap((d,i)=>{
