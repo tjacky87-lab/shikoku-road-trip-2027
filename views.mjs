@@ -23,7 +23,7 @@ export function home(photos, current) {
           <div class="eyebrow">${tick} 日本・四國 &nbsp; / &nbsp; JANUARY 2027</div>
           <h1 id="home-title"><span>Shikoku</span><span class="hero-line">Road Trip</span></h1>
           <p class="hero-zh">四國自駕之旅</p>
-          <p class="hero-desc">喺大阪鶴橋食過燒肉，經淡路島去鳴門住兩晚。睇漩渦、遊水族館，再到道後浸溫泉。划過仁淀川，去三好飛滑翔傘，經高松、小豆島同姬路返香港。</p>
+          <p class="hero-desc">喺大阪鶴橋食過燒肉，經淡路島去鳴門住兩晚。睇漩渦、遊水族館，再入住道後大和屋別荘「梅」享受一泊兩食。划過仁淀川，去三好飛滑翔傘，經高松、小豆島同姬路返香港。</p>
           <div class="hero-actions">
             <a class="button" href="#day${current ? '/' + current : ''}">${icon('calendar')} ${current ? '查看今日行程' : '探索每日行程'}</a>
             <a class="button ghost" href="#plan">${icon('people')} 一齊計劃</a>
@@ -86,16 +86,16 @@ export function timeline(dayNumber) {
       index=stops.findIndex(([,title,id,status,,existing])=>!existing && (
         (title==='海膽火鍋' && /海膽|うに|ウニ/.test(x.name)) ||
         (hour>=1700 || /晚餐|晚飯/.test(time)) && ((status==='pending' && title.includes('晚餐')) || id==='kochiCity') ||
-        (hour>=1100 && hour<1500 || /午餐/.test(time)) && id==='islandlunch'));
+        (hour>=1100 && hour<1500 || /午餐/.test(time)) && ['islandlunch','islandlunch2'].includes(id)));
     }
     if(index>=0){
       const [original,title,id,,priority]=stops[index];
       const flight=id==='paraglide' && time.includes('–');
       const label=flight?'VAN Sky Sports · 1,000 米雙人滑翔傘（同行時段 '+time+'）':id==='paraglide'?'VAN Sky Sports · 1,000 米雙人滑翔傘':id==='aburiya'||id==='kayak'?title:x.name;
-      stops[index]=[flight?'集合待通知':time||original,label,id==='kochiCity'||(id==='islandlunch' && name!==normalizeName(places[id].name))?null:id,'planned',priority,x];
+      stops[index]=[flight?'集合待通知':time||original,label,id==='kochiCity'||(['islandlunch','islandlunch2','uni'].includes(id) && name!==normalizeName(places[id].name))?null:id,'planned',priority,x];
     }else{
       const before=hour===null?-1:stops.findIndex(row=>anchor(row)!==null && anchor(row)>hour);
-      const pos=before>=0?before:stops.findIndex(row=>row[2]===days[dayNumber-1].stayId && row[3]==='chosen');
+      const pos=before>=0?before:stops.findIndex(row=>row[2]===days[dayNumber-1].stayId && ['chosen','booked'].includes(row[3]));
       stops.splice(pos<0?stops.length:pos,0,[time||'時間待定',x.name,null,'planned','',x]);
     }
   }
@@ -119,7 +119,7 @@ export function itinerary(dayNumber, current, photos, routes) {
     return `<li>${escape(places[first].mapLabel || places[first].name)} → ${escape(places[next].mapLabel || places[next].name)}<br><strong>${leg.km} km・${leg.timeNote ? escape(leg.timeNote) : '約 '+leg.minute+' 分鐘'}</strong></li>`;
   })).join('');
   return `<div class="wrap page-body">
-    ${heading('DAILY ITINERARY', '每日行程', '日本行程用當地時間，香港起飛及抵港用香港時間。用「一齊計劃」分享住宿同餐廳。')}
+    ${heading('DAILY ITINERARY', '每日行程', '日本行程用當地時間，香港出發及抵港用香港時間。時間表供規劃，預約以訂單為準。')}
     <nav class="daily-tabs" aria-label="按日期切換">${days.map((item, i) => `
       <a href="#day/${i + 1}" ${i + 1 === dayNumber ? 'aria-current="true"' : ''} data-today="${i + 1 === current}">
         <strong>Day ${i + 1}</strong><small>${dateShort(item.date)}（${item.weekday}）</small>
@@ -133,7 +133,7 @@ export function itinerary(dayNumber, current, photos, routes) {
     <div class="itinerary-grid">
       <ol class="timeline" aria-label="行程時間軸" data-timeline="${dayNumber}">${timeline(dayNumber)}</ol>
       <aside class="aside">
-        <div><h3>${icon('car')} ${routeSummary(routes,dayNumber)}</h3><p>${legList?'只計下列自駕路段，未包括機場接駁、待定地點同繞路。':'暫未計車程。'}${day.route.includes('narutoHome')?'鳴門住宿以 JR 鳴門站估算，實際車程視乎民宿位置。':day.route.includes('ritsurin')?'高松以 JR 栗林公園北口站作參考，請按訂單前往住宿。':''}</p></div>
+        <div><h3>${icon('car')} ${routeSummary(routes,dayNumber)}</h3><p>${legList?'只計下列自駕路段，未包括機場接駁、待定地點同繞路。':'暫未計車程。'}${dayNumber===2?'未計美術館經海膽餐廳去忍里。':dayNumber===4?'未計獨木舟中心去小木屋。':''}${day.route.includes('narutoHome')?'鳴門住宿以 JR 鳴門站估算，實際車程視乎民宿位置。':day.route.includes('ritsurin')?'高松以 JR 栗林公園北口站作參考，請按訂單前往住宿。':''}</p></div>
         ${legList ? '<details><summary>分段行車估算</summary><ul class="source-list leg-list">' + legList + '</ul><p>OSRM／OpenStreetMap 12 月 12–24 日估算。不含實時交通、封路同泊車。</p></details>' : ''}
         <div><h3>${icon('bed')} <span data-overnight="${dayNumber}">${escape(overnight(dayNumber))}</span></h3></div>
         <hr><div><h3>${icon('cloud')} 天氣後備</h3><p>${day.backup}</p></div>
@@ -219,7 +219,7 @@ export function transportView(routes) {
     <section class="data-panel">
       <h2>每日駕駛距離</h2><div class="table-scroll"><table><thead><tr><th scope="col">日期</th><th scope="col">陸路參考</th></tr></thead>
       <tbody>${days.map((d, i) => `<tr><th scope="row"><a href="#day/${i + 1}">Day ${i + 1} · ${dateShort(d.date)}</a></th><td>${routeSummary(routes,i+1)}</td></tr>`).join('')}</tbody></table></div>
-      <p class="subtext">只計已知路段。未包括待定住宿、餐廳、渡輪同臨時繞路。撳日期睇每段車程。首三日以 JR 鳴門站代作住宿區參考。第三日由水族館駛到道後御湯，溫泉街步行。第四日經仁淀川去高知市，再到小木屋。第五日經 VAN 俱樂部去高松，第五、六日以 JR 栗林公園北口站作住宿區參考。</p>
+      <p class="subtext">只計已知路段。未包括待定住宿、餐廳、渡輪同臨時繞路。撳日期睇每段車程。首三日以 JR 鳴門站代作住宿區參考。第二日未計經海膽餐廳去忍里，第四日未計獨木舟中心去小木屋。第三日由水族館駛到大和屋別荘「梅」，溫泉街步行。第四日划艇後先去小木屋，再往返高知市。第五日經 VAN 俱樂部去高松，第五、六日以 JR 栗林公園北口站作住宿區參考。</p>
     </section>
   </div>`;
 }

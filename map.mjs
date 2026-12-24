@@ -76,7 +76,7 @@ export function mountMap(element, selected, coastline, routes, compact = false) 
     markers.clearLayers();
     markerById.clear();
     const list = document.querySelector('#map-list');
-    const ids = compact ? ['kix', 'aburiya', 'narutoHome', 'ninja', 'naruto', 'aquarium', 'miyu', 'kayak', 'godValley', 'paraglide', 'tahi', 'ritsurin', 'angel', 'himeji']
+    const ids = compact ? ['kix', 'aburiya', 'narutoHome', 'ninja', 'naruto', 'aquarium', 'besso', 'kayak', 'godValley', 'paraglide', 'tahi', 'ritsurin', 'angel', 'himeji']
       : [...pointDays.keys()].filter(id => category === 'all' || places[id].type === category);
     for (const id of ids) {
       const p = places[id];

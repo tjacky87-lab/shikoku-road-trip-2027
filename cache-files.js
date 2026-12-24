@@ -1,4 +1,4 @@
-self.TRIP_REVISION = "fb62585dc5fd9620";
+self.TRIP_REVISION = "8a6e8b82227b266c";
 self.TRIP_FILES = [
   "./app.mjs",
   "./assets/angel.webp",
